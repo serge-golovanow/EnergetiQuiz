@@ -18,7 +18,7 @@ Ce dépôt public centralise :
       <sub><b>Scanner sur une nouvelle tablette</b></sub>
     </td>
     <td>
-      <p><b>Dernière version publiée : v1.0.10</b></p>
+      <p><b>Dernière version publiée : v1.0.11</b></p>
       <p>
         Scannez le QR code ci-contre avec l'appareil photo d'une tablette Android pour télécharger directement le dernier APK signé :
       </p>
@@ -27,7 +27,7 @@ Ce dépôt public centralise :
           <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/latest/download/EnergetiQuiz-latest.apk">EnergetiQuiz-latest.apk</a>
         </li>
         <li><b>Archive versionnée actuelle</b> :<br />
-          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk">EnergetiQuiz-v1.0.10-release.apk</a>
+          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.11/EnergetiQuiz-v1.0.11-release.apk">EnergetiQuiz-v1.0.11-release.apk</a>
         </li>
       </ul>
       <p><sub>Android 7.0 (API 24) minimum. Les mises à jour ultérieures peuvent ensuite être lancées directement depuis le mode Administrateur de l'application (via GitHub ou clé USB).</sub></p>
@@ -42,7 +42,7 @@ Ce dépôt public centralise :
 **EnergetiQuiz** accompagne les groupes scolaires et les visiteurs tout au long de leur découverte de l'espace d'exposition :
 
 - **100 % autonome hors-ligne** : l'ensemble du questionnaire et de ses illustrations (SVG, PNG, WebP) est embarqué dans l'application ou stocké localement sur la tablette.
-- **Ergonomie tablette en salle d'exposition** : affichage en mode portrait à fort contraste, police officielle **EDF2020**, grandes zones tactiles et zoom plein écran sur les schémas.
+- **Ergonomie tablette en salle d'exposition** : affichage en mode portrait à fort contraste selon la charte graphique (3 camaïeux sur fond blanc), police officielle **EDF2020**, adaptation de la taille du texte (`A-`, `A`, `A+`, `A++`) depuis l'accueil, grandes zones tactiles et zoom plein écran sur les schémas.
 - **Parcours progressifs et thèmes libres** : plusieurs parcours adaptés au public (*Découverte*, *Exploration*, *Approfondissement*), chacun composé de thèmes réalisables dans l'ordre de la visite avec sauvegarde et reprise de la progression.
 - **Types de questions variés** :
   - **Choix unique** (`single_choice`) et **choix multiple** (`multiple_choice`) ;
@@ -108,6 +108,7 @@ Ce dépôt public centralise :
 
 | Version | `versionCode` | Date | Téléchargement | Nouveautés et évolutions |
 | :---: | :---: | :---: | :---: | :--- |
+| **1.0.11** | `100011` | 17/12/2026 | [APK v1.0.11](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.11/EnergetiQuiz-v1.0.11-release.apk) | Nouvelle **charte graphique** (3 camaïeux bleu/orange/vert, fond blanc majoritaire et contraste renforcé) et **adaptation de la taille du texte** (`-1`, `Normal`, `+1`, `+2`) accessible en bas de l'accueil avec réinitialisation automatique au timeout ou reset. |
 | **1.0.10** | `100010` | 17/12/2026 | [APK v1.0.10](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk) | Mises à jour depuis les **releases GitHub** (`versions.json`) ou par **APK local / clé USB**, vérification SHA-256 et signature cryptographique, détection réseau préalable, barre de progression annulable, nouveautés cumulées et historique des versions en mode Administrateur. |
 | **1.0.9** | `100009` | 17/12/2026 | [APK v1.0.9](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk) | Nouveau type de question **« Placer en catégories »** (`categorize`, 2 catégories ou plus) et nouveaux exercices intégrés. |
 | **1.0.8** | `100008` | 16/12/2026 | [APK v1.0.8](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk) | Intégration de la police **EDF2020** dans toute l'application et mise à jour du questionnaire intégré. |
