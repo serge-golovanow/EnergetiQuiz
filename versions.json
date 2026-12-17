@@ -1,0 +1,46 @@
+{
+  "latest": "1.0.8",
+  "latestVersionCode": 100008,
+  "versions": [
+    {
+      "versionCode": 100008,
+      "versionName": "1.0.8",
+      "releasedAt": "2026-12-16T22:55:21+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.8-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk",
+      "sizeBytes": 26295696,
+      "sha256": "ee28dab1e6bcc42638177d88e2775956c8dcfdc30c71285c74c840f1e91b4453",
+      "releaseNotes": "Intégration de la police EDF2020 dans toute l'application et mise à jour du questionnaire intégré."
+    },
+    {
+      "versionCode": 100007,
+      "versionName": "1.0.7",
+      "releasedAt": "2026-12-16T21:42:43+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.7-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.7/EnergetiQuiz-v1.0.7-release.apk",
+      "sizeBytes": 26143008,
+      "sha256": "85533680a37c11e1b3376832061f4c9342f0070815ee85103596ae29353fe75b",
+      "releaseNotes": "Nouveau type de question « Remettre dans le bon ordre » (flèches et glisser-déposer), avec un exercice dédié par parcours."
+    },
+    {
+      "versionCode": 100006,
+      "versionName": "1.0.6",
+      "releasedAt": "2026-12-16T20:10:32+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.6-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.6/EnergetiQuiz-v1.0.6-release.apk",
+      "sizeBytes": 26109364,
+      "sha256": "5f923ed6556ce51c85c192273ea20f987420204f8db4df442b35078144d4b07a",
+      "releaseNotes": "Ajout d'indices facultatifs (texte et/ou image) sur les questions, affichables à la demande via un bouton dédié."
+    },
+    {
+      "versionCode": 100005,
+      "versionName": "1.0.5",
+      "releasedAt": "2026-12-16T19:59:26+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.5-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.5/EnergetiQuiz-v1.0.5-release.apk",
+      "sizeBytes": 26108916,
+      "sha256": "1cd379b951a66fc71fd21188a121a887ffee50ec5de7103867c5d71351a29a5e",
+      "releaseNotes": "Délai d'inactivité affiné (1 min fixe en admin sans perte de progression, paliers 1/5/10..30 min, retour accueil puis nettoyage complet sur l'accueil) et bouton de réinitialisation sur l'accueil."
+    }
+  ]
+}
