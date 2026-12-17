@@ -4,11 +4,36 @@ Application Android de quiz pédagogique conçue pour les **tablettes en salle d
 
 Ce dépôt public centralise :
 - les **APK signés officiels** (dans la rubrique [Releases](https://github.com/serge-golovanow/EnergetiQuiz/releases)) ;
-- les fichiers de suivi [`versions.json`](./versions.json) (historique complet avec empreintes SHA-256) et [`version.json`](./version.json) (dernière version publiée) ;
+- le catalogue [`versions.json`](./versions.json) utilisé par l'application pour les mises à jour automatiques (historique complet, tailles et empreintes SHA-256) ;
 - la présentation visuelle et le journal des évolutions de l'application.
 
-> **Téléchargement direct (dernière version — v1.0.9)** :
-> [EnergetiQuiz-v1.0.9-release.apk](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk)
+## Téléchargement rapide (nouvelle tablette)
+
+<table>
+  <tr>
+    <td align="center" width="210">
+      <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/latest/download/EnergetiQuiz-latest.apk">
+        <img src="screenshots/qr_latest_apk.png" alt="QR Code téléchargement dernier APK EnergetiQuiz" width="180" />
+      </a><br />
+      <sub><b>Scanner sur une nouvelle tablette</b></sub>
+    </td>
+    <td>
+      <p><b>Dernière version publiée : v1.0.10</b></p>
+      <p>
+        Scannez le QR code ci-contre avec l'appareil photo d'une tablette Android pour télécharger directement le dernier APK signé :
+      </p>
+      <ul>
+        <li><b>Lien permanent (toujours la dernière version)</b> :<br />
+          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/latest/download/EnergetiQuiz-latest.apk">EnergetiQuiz-latest.apk</a>
+        </li>
+        <li><b>Archive versionnée actuelle</b> :<br />
+          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk">EnergetiQuiz-v1.0.10-release.apk</a>
+        </li>
+      </ul>
+      <p><sub>Android 7.0 (API 24) minimum. Les mises à jour ultérieures peuvent ensuite être lancées directement depuis le mode Administrateur de l'application (via GitHub ou clé USB).</sub></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -32,7 +57,7 @@ Ce dépôt public centralise :
 - **Mode Administrateur sécurisé (code PIN)** :
   - Réglage du feedback immédiat, du mélange des questions/propositions et du délai d'inactivité (1, 5, 10, 15, 20, 25 ou 30 min, avec sortie automatique fixe au bout d'1 min en mode administrateur sans perte de progression) ;
   - Mise à jour du questionnaire par **clé USB / dossier**, **archive `.zip`**, **URL distante** ou **scan de QR code** ;
-  - Vérification automatique des mises à jour de l'application et du questionnaire (en conservant toujours le questionnaire personnalisé installé).
+  - Mise à jour de l'application depuis **GitHub Releases** (contrôle taille + SHA-256 + signature cryptographique, progression annulable, nouveautés cumulées et historique des versions) ou **hors-ligne par APK sur clé USB**, en conservant toujours le questionnaire personnalisé installé.
 
 ---
 
@@ -83,6 +108,7 @@ Ce dépôt public centralise :
 
 | Version | `versionCode` | Date | Téléchargement | Nouveautés et évolutions |
 | :---: | :---: | :---: | :---: | :--- |
+| **1.0.10** | `100010` | 17/12/2026 | [APK v1.0.10](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk) | Mises à jour depuis les **releases GitHub** (`versions.json`) ou par **APK local / clé USB**, vérification SHA-256 et signature cryptographique, détection réseau préalable, barre de progression annulable, nouveautés cumulées et historique des versions en mode Administrateur. |
 | **1.0.9** | `100009` | 17/12/2026 | [APK v1.0.9](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk) | Nouveau type de question **« Placer en catégories »** (`categorize`, 2 catégories ou plus) et nouveaux exercices intégrés. |
 | **1.0.8** | `100008` | 16/12/2026 | [APK v1.0.8](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk) | Intégration de la police **EDF2020** dans toute l'application et mise à jour du questionnaire intégré. |
 | **1.0.7** | `100007` | 16/12/2026 | [APK v1.0.7](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.7/EnergetiQuiz-v1.0.7-release.apk) | Nouveau type de question **« Remettre dans le bon ordre »** (`ordering`, flèches et glisser-déposer) avec un exercice dédié par parcours. |
@@ -96,17 +122,15 @@ Ce dépôt public centralise :
 
 ---
 
-## Fichiers JSON de distribution
+## Catalogue JSON des versions
 
-- **Historique complet** : [`versions.json`](https://raw.githubusercontent.com/serge-golovanow/EnergetiQuiz/main/versions.json)
-  Contient la dernière version (`latest`, `latestVersionCode`) ainsi que la liste `versions` (du plus récent au plus ancien) avec `versionCode`, `versionName`, `releasedAt`, `apkFileName`, `apkUrl`, `sizeBytes`, `sha256` et `releaseNotes`.
-- **Dernière version seule** : [`version.json`](https://raw.githubusercontent.com/serge-golovanow/EnergetiQuiz/main/version.json)
-  Format léger compatible directement avec le vérificateur de mise à jour embarqué dans l'application.
+- **[`versions.json`](https://raw.githubusercontent.com/serge-golovanow/EnergetiQuiz/main/versions.json)** :
+  Contient la dernière version (`latest`, `latestVersionCode`) ainsi que la liste `versions` (du plus récent au plus ancien) avec `versionCode`, `versionName`, `releasedAt`, `apkFileName`, `apkUrl`, `sizeBytes`, `sha256` et `releaseNotes`. Ce fichier est lu directement par l'application à partir de la v1.0.10.
 
 ---
 
 ## Installation sur tablette Android
 
-1. Téléchargez le fichier `.apk` souhaité depuis le tableau ci-dessus ou la page [Releases](https://github.com/serge-golovanow/EnergetiQuiz/releases).
+1. Scannez le **QR code** en haut de cette page (ou téléchargez le fichier `.apk` souhaité depuis le tableau ci-dessus / la page [Releases](https://github.com/serge-golovanow/EnergetiQuiz/releases)).
 2. Ouvrez l'APK sur la tablette (Android 7.0 / API 24 minimum) et autorisez si nécessaire l'installation depuis cette source.
-3. Les mises à jour ultérieures peuvent être installées par-dessus une version existante sans perdre les réglages administrateur ni le questionnaire personnalisé importé.
+3. Les mises à jour ultérieures peuvent être installées directement depuis le **Mode Administrateur** (via GitHub ou clé USB) sans perdre les réglages ni le questionnaire personnalisé importé.

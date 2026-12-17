@@ -1,7 +1,17 @@
 {
-  "latest": "1.0.9",
-  "latestVersionCode": 100009,
+  "latest": "1.0.10",
+  "latestVersionCode": 100010,
   "versions": [
+    {
+      "versionCode": 100010,
+      "versionName": "1.0.10",
+      "releasedAt": "2026-12-17T12:05:00+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.10-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk",
+      "sizeBytes": 26362176,
+      "sha256": "fa4593c3c8bafc45c1de71d9e7a797a85bf065c9f1614eb2023f6dff6a553522",
+      "releaseNotes": "Mises à jour depuis les releases GitHub (versions.json) ou par APK local/clé USB, vérification SHA-256 et signature, progression annulable, nouveautés cumulées et historique en mode Administrateur."
+    },
     {
       "versionCode": 100009,
       "versionName": "1.0.9",
