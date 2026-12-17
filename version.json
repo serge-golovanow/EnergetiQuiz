@@ -1,6 +1,6 @@
 {
-  "versionCode": 100008,
-  "versionName": "1.0.8",
-  "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk",
-  "releaseNotes": "Intégration de la police EDF2020 dans toute l'application et mise à jour du questionnaire intégré."
+  "versionCode": 100009,
+  "versionName": "1.0.9",
+  "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk",
+  "releaseNotes": "Nouveau type de question « Placer en catégories » (2 catégories ou plus) et nouveaux exercices intégrés."
 }

@@ -7,8 +7,8 @@ Ce dépôt public centralise :
 - les fichiers de suivi [`versions.json`](./versions.json) (historique complet avec empreintes SHA-256) et [`version.json`](./version.json) (dernière version publiée) ;
 - la présentation visuelle et le journal des évolutions de l'application.
 
-> **Téléchargement direct (dernière version — v1.0.8)** :
-> [EnergetiQuiz-v1.0.8-release.apk](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk)
+> **Téléchargement direct (dernière version — v1.0.9)** :
+> [EnergetiQuiz-v1.0.9-release.apk](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk)
 
 ---
 
@@ -23,7 +23,7 @@ Ce dépôt public centralise :
   - **Choix unique** (`single_choice`) et **choix multiple** (`multiple_choice`) ;
   - **Relier les paires** (`matching`) avec tracé vectoriel coloré ;
   - **Remettre dans le bon ordre** (`ordering`) par flèches ou glisser-déposer ;
-  - **Placer en catégories** (`categorize`, à partir de la v1.0.9 — compatible 2 catégories ou plus).
+  - **Placer en catégories** (`categorize`, 2 catégories ou plus).
 - **Aides pédagogiques** :
   - Pictogrammes *« Dans l'exposition »* / *« Connaissances personnelles »* ;
   - **Indices facultatifs** (texte et/ou image) affichables à la demande ;
@@ -64,7 +64,7 @@ Ce dépôt public centralise :
     </td>
     <td align="center" width="25%">
       <img src="screenshots/06_question_categories.png" alt="Question Placer en catégories" width="220" /><br />
-      <sub><b>6. Placer en catégories</b><br />2 catégories ou plus (v1.0.9)</sub>
+      <sub><b>6. Placer en catégories</b><br />2 catégories ou plus</sub>
     </td>
     <td align="center" width="25%">
       <img src="screenshots/07_bilan_parcours.png" alt="Bilan du parcours" width="220" /><br />
@@ -83,7 +83,7 @@ Ce dépôt public centralise :
 
 | Version | `versionCode` | Date | Téléchargement | Nouveautés et évolutions |
 | :---: | :---: | :---: | :---: | :--- |
-| **1.0.9** *(en cours)* | `100009` | — | *À venir* | Nouveau type de question **« Placer en catégories »** (`categorize`, 2 catégories ou plus) et nouveaux exercices intégrés. |
+| **1.0.9** | `100009` | 17/12/2026 | [APK v1.0.9](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk) | Nouveau type de question **« Placer en catégories »** (`categorize`, 2 catégories ou plus) et nouveaux exercices intégrés. |
 | **1.0.8** | `100008` | 16/12/2026 | [APK v1.0.8](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.8/EnergetiQuiz-v1.0.8-release.apk) | Intégration de la police **EDF2020** dans toute l'application et mise à jour du questionnaire intégré. |
 | **1.0.7** | `100007` | 16/12/2026 | [APK v1.0.7](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.7/EnergetiQuiz-v1.0.7-release.apk) | Nouveau type de question **« Remettre dans le bon ordre »** (`ordering`, flèches et glisser-déposer) avec un exercice dédié par parcours. |
 | **1.0.6** | `100006` | 16/12/2026 | [APK v1.0.6](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.6/EnergetiQuiz-v1.0.6-release.apk) | Ajout d'**indices facultatifs** (texte et/ou image) sur les questions, affichables à la demande via un bouton dédié. |

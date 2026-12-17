@@ -1,7 +1,17 @@
 {
-  "latest": "1.0.8",
-  "latestVersionCode": 100008,
+  "latest": "1.0.9",
+  "latestVersionCode": 100009,
   "versions": [
+    {
+      "versionCode": 100009,
+      "versionName": "1.0.9",
+      "releasedAt": "2026-12-17T09:39:44+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.9-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.9/EnergetiQuiz-v1.0.9-release.apk",
+      "sizeBytes": 26329408,
+      "sha256": "42d2962f0dfcd5fb154c6735ef1dd5fdac9abd1103f76d4bfb645768fffd6721",
+      "releaseNotes": "Nouveau type de question « Placer en catégories » (2 catégories ou plus) et nouveaux exercices intégrés."
+    },
     {
       "versionCode": 100008,
       "versionName": "1.0.8",
