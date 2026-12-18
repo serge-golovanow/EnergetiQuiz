@@ -4,6 +4,7 @@ Application Android de quiz pédagogique conçue pour les **tablettes en salle d
 
 Ce dépôt public centralise :
 - les **APK signés officiels** (dans la rubrique [Releases](https://github.com/serge-golovanow/EnergetiQuiz/releases)) ;
+- l'**éditeur de questionnaires** ([`editeur_de_quiz_json.html`](https://serge-golovanow.github.io/EnergetiQuiz/editeur_de_quiz_json.html)), utilisable en ligne ou hors-ligne ;
 - le catalogue [`versions.json`](./versions.json) utilisé par l'application pour les mises à jour automatiques (historique complet, tailles et empreintes SHA-256) ;
 - la présentation visuelle et le journal des évolutions de l'application.
 
@@ -34,6 +35,13 @@ Ce dépôt public centralise :
     </td>
   </tr>
 </table>
+
+## Éditeur de questionnaires (en ligne et hors-ligne)
+
+Un éditeur web autonome permet de créer, modifier et valider les fichiers `quiz.json` (et leurs illustrations) destinés à EnergetiQuiz :
+
+- **Ouvrir l'éditeur en ligne** : [editeur_de_quiz_json.html (GitHub Pages)](https://serge-golovanow.github.io/EnergetiQuiz/editeur_de_quiz_json.html)
+- **Utiliser l'éditeur hors-ligne** : téléchargez le fichier [`editeur_de_quiz_json.html`](https://raw.githubusercontent.com/serge-golovanow/EnergetiQuiz/main/editeur_de_quiz_json.html) (clic droit → *Enregistrer le lien sous…*), puis ouvrez-le directement dans votre navigateur — aucun serveur ni connexion Internet requis.
 
 ---
 

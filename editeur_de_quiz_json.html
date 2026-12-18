@@ -1,0 +1,5537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éditeur de Quiz JSON (Hors ligne)</title>
+<style>
+  /* ========================================================================
+     THÈME SOMBRE CONTRASTÉ — 100 % HORS LIGNE
+     ======================================================================== */
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --card: #1c2128;
+    --card-nested: #181d24;
+    --card-q: #141920;
+    --input: #0d1117;
+    --border: #30363d;
+    --border-hi: #484f58;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --accent-bg: rgba(47, 129, 247, 0.15);
+    --ok: #3fb950;
+    --ok-bg: rgba(63, 185, 80, 0.15);
+    --warn: #d29922;
+    --warn-bg: rgba(210, 153, 34, 0.16);
+    --err: #f85149;
+    --err-bg: rgba(248, 81, 73, 0.15);
+    --purple: #a371f7;
+    --purple-bg: rgba(163, 113, 247, 0.15);
+    --radius: 6px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Barres de défilement discrètes */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hi) transparent;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  button:hover:not(:disabled) {
+    background: #262c36;
+    border-color: var(--border-hi);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: #388bfd;
+  }
+
+  button.ok {
+    background: #238636;
+    border-color: #2ea043;
+    color: #fff;
+  }
+
+  button.ok:hover:not(:disabled) {
+    background: #2ea043;
+  }
+
+  button.purple-btn {
+    background: #6e40c9;
+    border-color: #8957e5;
+    color: #fff;
+  }
+
+  button.purple-btn:hover:not(:disabled) {
+    background: #8957e5;
+  }
+
+  button.warn-btn {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+    color: #f2cc60;
+  }
+
+  button.warn-btn:hover:not(:disabled) {
+    background: rgba(210, 153, 34, 0.28);
+  }
+
+  button.danger {
+    color: var(--err);
+    border-color: rgba(248, 81, 73, 0.45);
+  }
+
+  button.danger:hover:not(:disabled) {
+    background: var(--err-bg);
+    border-color: var(--err);
+  }
+
+  button.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: #79c0ff;
+  }
+
+  button.sm {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+
+  button.icon-btn {
+    padding: 3px 6px;
+    min-width: 26px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 8px;
+    width: 100%;
+    outline: none;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+
+  input[readonly],
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 54px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  /* ========================================================================
+     BARRE SUPÉRIEURE & ESPACE DE TRAVAIL SPLIT
+     ======================================================================== */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 4px;
+  }
+
+  .pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .pill.ok {
+    color: var(--ok);
+    border-color: rgba(63, 185, 80, 0.4);
+    background: var(--ok-bg);
+  }
+
+  .pill.warn {
+    color: var(--warn);
+    border-color: rgba(210, 153, 34, 0.45);
+    background: var(--warn-bg);
+  }
+
+  .pill.err {
+    color: var(--err);
+    border-color: rgba(248, 81, 73, 0.45);
+    background: var(--err-bg);
+  }
+
+  .pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Espace principal (chaîne Flexbox complète avec min-height: 0 pour le scroll) */
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  #leftPane {
+    flex: 1;
+    min-width: 300px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #splitter {
+    width: 6px;
+    cursor: col-resize;
+    background: var(--border);
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  #splitter:hover,
+  #splitter.dragging {
+    background: var(--accent);
+  }
+
+  #rightPane {
+    width: 42%;
+    min-width: 280px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  body.json-hidden #splitter,
+  body.json-hidden #rightPane {
+    display: none;
+  }
+
+  .subbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .subbar input[type="text"] {
+    max-width: 260px;
+  }
+
+  .stats {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* Zone défilante principale : anti-compression Flexbox */
+  #editorScroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #editorScroll > * {
+    flex-shrink: 0;
+  }
+
+  /* ========================================================================
+     CARTES & ACCORDÉONS (DÉPLIER / REPLIER)
+     ======================================================================== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    flex-shrink: 0;
+  }
+
+  .level-card {
+    border-left: 3px solid var(--accent);
+  }
+
+  .theme-card {
+    border-left: 3px solid var(--purple);
+    background: var(--card-nested);
+  }
+
+  .q-card {
+    border-left: 3px solid var(--ok);
+    background: var(--card-q);
+  }
+
+  .q-card.has-error {
+    border-color: rgba(248, 81, 73, 0.55);
+    border-left-color: var(--err);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-head:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .card-body {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* État replié explicite et prioritaire */
+  .card.collapsed > .card-body {
+    display: none !important;
+  }
+
+  .chev {
+    width: 14px;
+    text-align: center;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .card:not(.collapsed) > .card-head .chev {
+    transform: rotate(90deg);
+  }
+
+  .badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .badge.level {
+    color: #79c0ff;
+    border-color: rgba(47, 129, 247, 0.45);
+  }
+
+  .badge.theme {
+    color: #d2a8ff;
+    border-color: rgba(163, 113, 247, 0.45);
+  }
+
+  .badge.qtype {
+    color: var(--ok);
+    border-color: rgba(63, 185, 80, 0.45);
+  }
+
+  .badge.err {
+    color: #ffa198;
+    border-color: rgba(248, 81, 73, 0.5);
+    background: var(--err-bg);
+  }
+
+  .card-title {
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* ========================================================================
+     GRILLES DE FORMULAIRES & TYPES DE QUESTIONS
+     ======================================================================== */
+  .grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .g2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .g3 {
+    grid-template-columns: 2fr 100px 185px;
+  }
+
+  .g-qtop {
+    grid-template-columns: 195px 150px 1fr;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .media-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px;
+    border: 1px dashed transparent;
+    border-radius: var(--radius);
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .media-field.dragover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    object-fit: contain;
+    cursor: zoom-in;
+    flex-shrink: 0;
+    display: none;
+  }
+
+  .thumb.visible {
+    display: block;
+  }
+
+  .img-status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--border-hi);
+  }
+
+  .img-status.ok {
+    background: var(--ok);
+  }
+
+  .img-status.err {
+    background: var(--err);
+  }
+
+  .opt-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .opt-row input[type="checkbox"],
+  .opt-row input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ok);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .opt-id {
+    width: 56px !important;
+    font-family: var(--mono);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .order-row {
+    display: grid;
+    grid-template-columns: 28px 96px 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .order-rank {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    border: 1px solid rgba(47, 129, 247, 0.45);
+    color: #79c0ff;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .order-err-box {
+    padding: 7px 9px;
+    border-radius: var(--radius);
+    background: var(--err-bg);
+    border: 1px solid rgba(248, 81, 73, 0.45);
+    color: #ffa198;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cat-section {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cat-row {
+    display: grid;
+    grid-template-columns: 28px 110px 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .cat-item-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 190px 28px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .blank-map-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .blank-word-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 115px 28px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pair-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 22px 90px 1fr 28px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pair-arrow {
+    text-align: center;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .distractor-box {
+    padding: 8px;
+    border: 1px dashed var(--warn);
+    border-radius: var(--radius);
+    background: var(--warn-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hint-editor-box {
+    padding: 9px 10px;
+    border: 1px dashed rgba(210, 153, 34, 0.45);
+    border-radius: var(--radius);
+    background: rgba(210, 153, 34, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ========================================================================
+     PANNEAU DROIT : JSON EN DIRECT
+     ======================================================================== */
+  .json-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+  }
+
+  .json-meta {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-left: auto;
+  }
+
+  #jsonEditor {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: none;
+    border-radius: 0;
+    background: #0b0f14;
+    color: #c9d1d9;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 10px;
+    resize: none;
+    tab-size: 2;
+    overflow: auto;
+  }
+
+  .banner {
+    padding: 7px 10px;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .banner.show {
+    display: flex;
+  }
+
+  .banner.err {
+    background: var(--err-bg);
+    color: #ffa198;
+  }
+
+  .banner.warn {
+    background: var(--warn-bg);
+    color: #f2cc60;
+  }
+
+  /* ========================================================================
+     MODALES, GALERIE MÉDIAS & LIGHTBOX
+     ======================================================================== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.74);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  #dialogModal {
+    z-index: 220;
+  }
+
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: min(880px, 96vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .modal.sm-modal {
+    width: min(480px, 94vw);
+  }
+
+  .modal.lg-modal {
+    width: min(980px, 96vw);
+    max-height: 90vh;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .media-info-bar {
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    background: var(--accent-bg);
+    border: 1px solid rgba(47, 129, 247, 0.35);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 10px;
+  }
+
+  .g-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+
+  .g-item.selectable {
+    cursor: pointer;
+  }
+
+  .g-item.selectable:hover {
+    border-color: var(--accent);
+    background: #222832;
+  }
+
+  .g-item.selected {
+    border-color: var(--ok);
+    box-shadow: 0 0 0 1px var(--ok);
+  }
+
+  .g-item img {
+    width: 100%;
+    height: 88px;
+    object-fit: contain;
+    background: var(--bg);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .g-name {
+    font-size: 11px;
+    font-family: var(--mono);
+    word-break: break-all;
+  }
+
+  .g-meta {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  #lightbox {
+    z-index: 250;
+  }
+
+  #lightbox img {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+  }
+
+  #lightboxInfo {
+    margin-top: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* ========================================================================
+     MODE SIMULATION
+     ======================================================================== */
+  #simOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    background: #0b1018;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #simOverlay.open {
+    display: flex;
+  }
+
+  .sim-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .sim-brand {
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sim-crumb {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sim-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 16px 40px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .sim-stage {
+    width: min(860px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sim-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .sim-hero h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .sim-hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .sim-levels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sim-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    text-align: left;
+    white-space: normal;
+    width: 100%;
+  }
+
+  .sim-card:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: #202733;
+  }
+
+  .sim-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .sim-card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .sim-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sim-theme-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .sim-theme-icon img {
+    max-width: 44px;
+    max-height: 44px;
+    object-fit: contain;
+  }
+
+  .sim-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sim-progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--card);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .sim-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transition: width 0.25s ease;
+  }
+
+  .sim-q-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .sim-q-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .sim-q-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: -10px;
+  }
+
+  .sim-q-img-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .sim-q-img-wrap img {
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    cursor: zoom-in;
+    border-radius: 6px;
+  }
+
+  .sim-q-img-err {
+    color: var(--err);
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 10px;
+  }
+
+  .sim-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sim-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14.5px;
+    line-height: 1.4;
+    transition: border-color 0.12s, background 0.12s;
+    text-align: left;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .sim-opt:hover:not(:disabled) {
+    border-color: var(--border-hi);
+    background: #1d2430;
+  }
+
+  .sim-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .sim-opt.correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .sim-opt.wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .sim-opt.missed {
+    border-color: var(--ok);
+    border-style: dashed;
+    background: rgba(63, 185, 80, 0.08);
+  }
+
+  .sim-opt-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border-hi);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .sim-opt.multi .sim-opt-mark {
+    border-radius: 6px;
+  }
+
+  .sim-opt.selected .sim-opt-mark {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .sim-opt.correct .sim-opt-mark {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .sim-opt.wrong .sim-opt-mark {
+    border-color: var(--err);
+    background: var(--err);
+    color: #fff;
+  }
+
+  .sim-match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .sim-match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sim-match-col-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .sim-match-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .sim-match-item.active-left {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .sim-match-item.correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .sim-match-item.wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .sim-pair-tag {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sim-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sim-order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+
+  .sim-order-item.draggable {
+    cursor: grab;
+  }
+
+  .sim-order-item.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .sim-order-item.correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .sim-order-item.wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .sim-order-rank {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    border: 1px solid rgba(47, 129, 247, 0.5);
+    color: #79c0ff;
+    font-weight: 700;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sim-order-item.correct .sim-order-rank {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+
+  .sim-order-item.wrong .sim-order-rank {
+    background: var(--err);
+    border-color: var(--err);
+    color: #fff;
+  }
+
+  .sim-order-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .sim-cat-pool {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px dashed var(--border-hi);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 54px;
+    align-items: center;
+  }
+
+  .sim-cat-pool.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .sim-cat-chip {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.35;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .sim-cat-chip.active-item {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .sim-cat-chip.correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .sim-cat-chip.wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .sim-cat-zones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sim-cat-zones.cols-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sim-cat-zone {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 108px;
+  }
+
+  .sim-cat-zone.can-drop {
+    cursor: pointer;
+  }
+
+  .sim-cat-zone.can-drop:hover,
+  .sim-cat-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(47, 129, 247, 0.08);
+  }
+
+  .sim-cat-zone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sim-cat-zone-title {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .sim-cat-zone-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+    flex: 1;
+  }
+
+  .sim-blank-text {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 15.5px;
+    line-height: 2.1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sim-blank-para {
+    margin: 0;
+  }
+
+  .sim-blank-nowrap {
+    white-space: nowrap;
+    display: inline;
+  }
+
+  .sim-blank-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 96px;
+    min-height: 30px;
+    padding: 2px 10px;
+    margin: 0 2px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 2px dashed var(--border-hi);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sim-blank-slot.active-slot,
+  .sim-blank-slot.drag-over {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: #79c0ff;
+  }
+
+  .sim-blank-slot.filled {
+    border-style: solid;
+    border-color: var(--accent);
+    background: rgba(47, 129, 247, 0.18);
+    color: var(--text);
+  }
+
+  .sim-blank-slot.correct {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  .sim-blank-slot.wrong {
+    border-style: solid;
+    border-color: var(--err);
+    background: var(--err-bg);
+    color: #ffa198;
+  }
+
+  .sim-intruder-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--warn-bg);
+    border: 1px solid rgba(210, 153, 34, 0.5);
+    color: #f2cc60;
+  }
+
+  .sim-feedback {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .sim-feedback.ok {
+    background: var(--ok-bg);
+    border-color: rgba(63, 185, 80, 0.45);
+  }
+
+  .sim-feedback.err {
+    background: var(--err-bg);
+    border-color: rgba(248, 81, 73, 0.45);
+  }
+
+  .sim-feedback-title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .sim-hint-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .sim-hint-box {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid rgba(210, 153, 34, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+
+  .sim-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .sim-score-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .sim-score-big {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .sim-summary-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .sim-summary-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* ========================================================================
+     MODALE RÉSUMÉ & IMPRESSION
+     ======================================================================== */
+  .sum-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .sum-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .sum-controls input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .sum-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+  }
+
+  .sum-level {
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .sum-level-head {
+    padding: 10px 12px;
+    background: rgba(47, 129, 247, 0.08);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sum-level-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sum-level-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .sum-theme {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sum-theme:last-child {
+    border-bottom: none;
+  }
+
+  .sum-theme-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #d2a8ff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sum-theme-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin: -4px 0 8px;
+    line-height: 1.45;
+  }
+
+  .sum-q {
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sum-q:last-child {
+    margin-bottom: 0;
+  }
+
+  .sum-q-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+    line-height: 1.4;
+  }
+
+  .sum-q-num {
+    font-weight: 700;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .sum-q-text {
+    font-weight: 600;
+  }
+
+  .sum-opts {
+    list-style: none;
+    margin: 2px 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12.5px;
+  }
+
+  .sum-opts li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .sum-opts li.is-correct {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .sum-pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 0 18px;
+  }
+
+  .sum-pair-chip {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .sum-pair-chip span {
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 4px;
+  }
+
+  .sum-order {
+    margin: 2px 0 0 34px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.5px;
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .sum-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 2px 0 0 18px;
+    font-size: 12.5px;
+  }
+
+  .sum-cat-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .sum-cat-name {
+    font-weight: 700;
+    color: #79c0ff;
+  }
+
+  .sum-blank-text {
+    margin: 2px 0 0 18px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sum-blank-ans {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--ok-bg);
+    border: 1px solid rgba(63, 185, 80, 0.45);
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  .sum-hint {
+    font-size: 12px;
+    color: #f2cc60;
+    margin: 2px 0 0 18px;
+    padding-left: 8px;
+    border-left: 2px solid var(--warn);
+  }
+
+  .sum-expl {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    margin: 2px 0 0 18px;
+    padding-left: 8px;
+    border-left: 2px solid var(--border-hi);
+  }
+
+  @media print {
+    html,
+    body {
+      height: auto;
+      overflow: visible;
+      background: #fff;
+      color: #111;
+    }
+    body > *:not(#summaryModal) {
+      display: none !important;
+    }
+    #summaryModal {
+      position: static;
+      display: block !important;
+      background: #fff;
+      padding: 0;
+    }
+    #summaryModal .modal {
+      width: 100%;
+      max-height: none;
+      border: none;
+      box-shadow: none;
+      background: #fff;
+      color: #111;
+    }
+    #summaryModal .modal-head button,
+    #summaryModal .sum-controls {
+      display: none !important;
+    }
+    #summaryModal .modal-head {
+      background: #fff;
+      border-bottom: 2px solid #222;
+      color: #111;
+    }
+    #summaryModal .modal-body {
+      overflow: visible;
+      padding: 12px 0;
+    }
+    .sum-meta,
+    .sum-level,
+    .sum-q,
+    .sum-pair-chip {
+      background: #fff !important;
+      border-color: #ccc !important;
+      color: #111 !important;
+      break-inside: avoid;
+    }
+    .sum-level-head {
+      background: #f3f6fa !important;
+      border-color: #ccc !important;
+    }
+    .sum-theme-title {
+      color: #333 !important;
+    }
+    .sum-q-text,
+    .sum-opts li.is-correct,
+    .sum-order {
+      color: #000 !important;
+    }
+    .sum-opts li,
+    .sum-expl,
+    .sum-hint,
+    .sum-level-desc,
+    .sum-theme-desc {
+      color: #444 !important;
+    }
+    .badge {
+      background: #eee !important;
+      color: #222 !important;
+      border-color: #ccc !important;
+    }
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 260;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 900px) {
+    main {
+      flex-direction: column;
+    }
+    #rightPane {
+      width: 100% !important;
+      height: 45%;
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+    #splitter {
+      display: none;
+    }
+    .g3,
+    .g2,
+    .g-qtop {
+      grid-template-columns: 1fr;
+    }
+    .pair-row {
+      grid-template-columns: 70px 1fr 18px 70px 1fr 26px;
+    }
+    .cat-item-row {
+      grid-template-columns: 90px 1fr 140px 26px;
+    }
+    .blank-word-row {
+      grid-template-columns: 85px 1fr 85px 26px;
+    }
+    .sim-match-grid,
+    .sim-cat-zones.cols-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body class="json-hidden">
+
+<header>
+  <div class="brand">
+    <span>Éditeur Quiz (Hors ligne)</span>
+    <span id="filePill" class="pill">Aucun fichier</span>
+    <span id="dirtyPill" class="pill ok"><span class="dot"></span>Propre</span>
+  </div>
+  <div class="toolbar-group">
+    <button id="btnOpenJson" title="Ouvrir un fichier quiz.json local">📂 Ouvrir .json</button>
+    <button id="btnSaveDirect" class="ok" style="display:none" title="Enregistrer directement dans le fichier ouvert (Ctrl+S)">💾 Enregistrer</button>
+    <button id="btnExportJson" class="primary" title="Télécharger quiz.json (Ctrl+S)">⬇ Exporter .json</button>
+    <button id="btnNew" class="sm" title="Créer un quiz vierge">📄 Nouveau</button>
+    <button id="btnExample" class="sm" title="Charger un exemple complet des 6 types de questions">✨ Exemple</button>
+    <button id="btnSimulate" class="purple-btn" title="Tester le quiz dans une interface proche du réel">▶ Simuler</button>
+    <button id="btnSummary" title="Afficher un résumé condensé et lisible de tout le quiz">📋 Résumer</button>
+    <button id="btnMedia" title="Associer le dossier images/ local et auditer les médias">🖼️ Médias <span id="mediaBadge" class="badge">0</span></button>
+  </div>
+  <div class="spacer"></div>
+  <div class="toolbar-group">
+    <button id="btnToggleJson" class="sm" title="Afficher ou masquer le panneau JSON">{ } JSON</button>
+  </div>
+
+  <!-- Inputs cachés (replis hors FSA) -->
+  <input id="fileOpenInput" type="file" accept=".json,application/json" hidden>
+  <input id="folderFallbackInput" type="file" webkitdirectory multiple hidden>
+  <input id="imgAddFallbackInput" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,.gif" multiple hidden>
+</header>
+
+<main>
+  <section id="leftPane">
+    <div class="subbar">
+      <input id="searchInput" type="text" placeholder="Filtrer (texte, ID, image)...">
+      <button id="btnExpandAll" class="sm">Tout déplier</button>
+      <button id="btnCollapseAll" class="sm">Tout replier</button>
+      <button id="btnAddLevel" class="sm primary">+ Parcours</button>
+      <span id="stats" class="stats"></span>
+    </div>
+    <div id="editorScroll"></div>
+  </section>
+
+  <div id="splitter" title="Glisser pour redimensionner"></div>
+
+  <section id="rightPane">
+    <div class="json-head">
+      <strong>JSON en direct</strong>
+      <button id="btnFormat" class="sm">Formater</button>
+      <button id="btnMinify" class="sm">Minifier</button>
+      <button id="btnCopyJson" class="sm">Copier</button>
+      <span id="jsonMeta" class="json-meta">0 L · 0 car.</span>
+    </div>
+    <div id="jsonErrBanner" class="banner err"></div>
+    <div id="dupBanner" class="banner warn">
+      <span id="dupText"></span>
+      <button id="btnFixDups" class="sm">Corriger les doublons</button>
+    </div>
+    <textarea id="jsonEditor" spellcheck="false"></textarea>
+  </section>
+</main>
+
+<datalist id="imagesDatalist"></datalist>
+
+<!-- Overlay Mode Simulation -->
+<div id="simOverlay" role="dialog" aria-modal="true">
+  <div class="sim-header">
+    <div class="sim-brand"><span>▶ Mode Simulation</span></div>
+    <div id="simCrumb" class="sim-crumb"></div>
+    <div class="spacer"></div>
+    <button id="btnSimRestart" class="sm">↺ Accueil parcours</button>
+    <button id="btnSimClose" class="sm danger">✕ Quitter la simulation</button>
+  </div>
+  <div class="sim-body">
+    <div id="simStage" class="sim-stage"></div>
+  </div>
+</div>
+
+<!-- Modale Sélecteur visuel d'image -->
+<div id="pickerModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Choisir une image locale</strong>
+      <input id="pickerFilter" type="text" placeholder="Filtrer par nom..." style="max-width:240px;margin-left:8px">
+      <div class="spacer"></div>
+      <button id="btnPickerFolder" class="sm">📁 Dossier images/</button>
+      <button id="btnPickerAdd" class="sm primary">+ Ajouter</button>
+      <button id="btnPickerClear" class="sm danger">Aucune image</button>
+      <button id="btnClosePicker" class="sm">✕</button>
+    </div>
+    <div id="pickerBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Modale Médias locaux -->
+<div id="mediaModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Médias locaux (dossier images/)</strong>
+      <div class="spacer"></div>
+      <button id="btnLinkFolder" class="sm primary">📁 Associer dossier images/</button>
+      <button id="btnModalAddImg" class="sm">+ Ajouter des images</button>
+      <button id="btnCloseMedia" class="sm">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="sm active" data-tab="gallery">Galerie (<span id="tabCntGallery">0</span>)</button>
+      <button class="sm" data-tab="missing">Manquantes (<span id="tabCntMissing">0</span>)</button>
+      <button class="sm" data-tab="unused">Non utilisées (<span id="tabCntUnused">0</span>)</button>
+    </div>
+    <div id="mediaModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Modale Résumé condensé -->
+<div id="summaryModal" class="modal-bg">
+  <div class="modal lg-modal">
+    <div class="modal-head">
+      <strong>📋 Résumé complet du quiz</strong>
+      <div class="spacer"></div>
+      <button id="btnCopySummary" class="sm">📋 Copier texte</button>
+      <button id="btnPrintSummary" class="sm">🖨️ Imprimer / PDF</button>
+      <button id="btnCloseSummary" class="sm">✕</button>
+    </div>
+    <div class="sum-controls">
+      <label><input type="checkbox" id="chkSumHints" checked> Afficher les indices</label>
+      <label><input type="checkbox" id="chkSumExplanations" checked> Afficher les explications</label>
+      <label><input type="checkbox" id="chkSumOnlyCorrect"> Bonnes réponses uniquement</label>
+    </div>
+    <div id="summaryBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Modale générique (sans alert / confirm natifs) -->
+<div id="dialogModal" class="modal-bg">
+  <div class="modal sm-modal">
+    <div class="modal-head"><strong id="dialogTitle">Confirmation</strong></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+      <p id="dialogMsg" style="margin:0;line-height:1.5;white-space:pre-line"></p>
+    </div>
+    <div id="dialogFoot" class="modal-foot"></div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="modal-bg" onclick="this.classList.remove('open')">
+  <div>
+    <img id="lightboxImg" src="" alt="">
+    <div id="lightboxInfo"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ALLOWED_EXT = new Set(['svg', 'png', 'jpg', 'jpeg', 'webp', 'gif']);
+  const PICTOGRAMS = {
+    '': { label: 'Aucun', icon: '' },
+    oeil: { label: 'Œil', icon: '👁️' },
+    cerveau: { label: 'Cerveau', icon: '🧠' }
+  };
+
+  let data = null;
+  let currentFileHandle = null;
+  let currentFileName = '';
+  let imagesDirHandle = null;
+  let mediaFolderMode = 'none'; // 'none' | 'fsa' | 'webkit'
+  let localImages = new Map();  // path ("images/x.svg") -> { name, path, size, url }
+  let openKeys = new Set();     // Tout replié par défaut
+  let isDirty = false;
+  let filterText = '';
+  let jsonTimer = null;
+  let activeMediaTab = 'gallery';
+  let savedRightWidth = '42%';
+  let pickerCallback = null;
+  let pickerCurrentVal = '';
+
+  const $ = id => document.getElementById(id);
+  const elScroll = $('editorScroll');
+  const elJson = $('jsonEditor');
+  const elErrBanner = $('jsonErrBanner');
+  const elDupBanner = $('dupBanner');
+
+  /* ========================================================================
+     UTILITAIRES GÉNÉRAUX & DIALOGUES PERSONNALISÉS
+     ======================================================================== */
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function nowTimestamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  function copyText(text, successMsg = 'Copié dans le presse-papiers') {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { toast(successMsg); return; }
+    } catch (_) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => toast('Copie refusée'));
+    } else {
+      toast('Copie impossible');
+    }
+  }
+
+  function openDialog({ title, message, buttons = [] }) {
+    return new Promise(resolve => {
+      const modal = $('dialogModal');
+      const foot = $('dialogFoot');
+      $('dialogTitle').textContent = title || 'Confirmation';
+      $('dialogMsg').textContent = message || '';
+      foot.innerHTML = '';
+
+      const finish = val => {
+        modal.classList.remove('open');
+        resolve(val);
+      };
+
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = b.label;
+        if (b.cls) btn.className = b.cls;
+        btn.onclick = () => finish(b.value);
+        foot.appendChild(btn);
+      });
+
+      modal.classList.add('open');
+    });
+  }
+
+  function uiConfirm(title, message, okLabel = 'Confirmer', okCls = 'primary') {
+    return openDialog({
+      title,
+      message,
+      buttons: [
+        { label: 'Annuler', value: false },
+        { label: okLabel, cls: okCls, value: true }
+      ]
+    });
+  }
+
+  function setDirty(flag) {
+    isDirty = flag;
+    const p = $('dirtyPill');
+    p.className = 'pill ' + (flag ? 'warn' : 'ok');
+    p.innerHTML = `<span class="dot"></span>${flag ? 'Non enregistré' : 'À jour'}`;
+    document.title = (flag ? '● ' : '') + (currentFileName ? `${currentFileName} — ` : '') + 'Éditeur Quiz (Hors ligne)';
+  }
+
+  function updateFilePill() {
+    const p = $('filePill');
+    const btnSave = $('btnSaveDirect');
+    if (currentFileHandle) {
+      p.className = 'pill ok';
+      p.textContent = `📄 ${currentFileName} (direct)`;
+      btnSave.style.display = '';
+    } else if (currentFileName) {
+      p.className = 'pill';
+      p.textContent = `📄 ${currentFileName}`;
+      btnSave.style.display = 'none';
+    } else {
+      p.className = 'pill';
+      p.textContent = 'Nouveau document';
+      btnSave.style.display = 'none';
+    }
+  }
+
+  async function confirmDiscard() {
+    if (!isDirty) return true;
+    return uiConfirm(
+      'Modifications non enregistrées',
+      'Des modifications locales non enregistrées seront perdues. Continuer ?',
+      'Continuer',
+      'danger'
+    );
+  }
+
+  window.addEventListener('beforeunload', e => {
+    if (isDirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ========================================================================
+     MODÈLES PAR DÉFAUT (EXEMPLE COMPLET DES 6 TYPES)
+     ======================================================================== */
+  function getEmptyData() {
+    return {
+      metadata: { title: 'Nouveau Quiz', version: '1.0.0', updatedAt: nowTimestamp() },
+      levels: []
+    };
+  }
+
+  function getExampleData() {
+    return {
+      metadata: {
+        title: 'Quiz Centrale Nucléaire — Exemple complet',
+        version: '1.0.0',
+        updatedAt: nowTimestamp()
+      },
+      levels: [
+        {
+          id: 'level_1',
+          label: 'Parcours 1 — Découverte',
+          description: 'Exemple regroupant les 6 types de questions pris en charge par l\'application.',
+          themes: [
+            {
+              id: 'theme_l1_1',
+              label: 'Fonctionnement et énergie',
+              description: 'De la vapeur à la prise électrique : les grandes étapes de la production d\'électricité.',
+              icon: 'images/icon_fonctionnement.svg',
+              questions: [
+                {
+                  id: 'q_l1_001',
+                  type: 'single_choice',
+                  pictogram: 'oeil',
+                  text: 'Quel élément transforme l\'énergie mécanique de la turbine en électricité ?',
+                  image: null,
+                  imageAlt: null,
+                  hint: 'Son nom rappelle le courant alternatif qu\'il produit.',
+                  hintImage: null,
+                  hintImageAlt: null,
+                  options: [
+                    { id: 'a', text: 'L\'alternateur' },
+                    { id: 'b', text: 'Le condenseur' },
+                    { id: 'c', text: 'La tour aéroréfrigérante' }
+                  ],
+                  correctOptionIds: ['a'],
+                  explanation: 'La vapeur fait tourner la turbine, qui entraîne l\'alternateur pour produire le courant électrique.'
+                },
+                {
+                  id: 'q_l1_002',
+                  type: 'multiple_choice',
+                  pictogram: 'cerveau',
+                  text: 'Parmi ces sources d\'énergie, lesquelles sont bas-carbone ?',
+                  image: null,
+                  imageAlt: null,
+                  hint: 'Écartez les énergies fossiles qui brûlent du charbon ou du gaz.',
+                  hintImage: null,
+                  hintImageAlt: null,
+                  options: [
+                    { id: 'a', text: 'Nucléaire' },
+                    { id: 'b', text: 'Hydraulique' },
+                    { id: 'c', text: 'Charbon' },
+                    { id: 'd', text: 'Éolien' }
+                  ],
+                  correctOptionIds: ['a', 'b', 'd'],
+                  explanation: 'Le nucléaire, l\'hydraulique et l\'éolien émettent très peu de CO2 sur l\'ensemble de leur cycle de vie.'
+                },
+                {
+                  id: 'q_l1_003',
+                  type: 'matching',
+                  pictogram: '',
+                  text: 'Reliez chaque composant à son rôle principal :',
+                  image: null,
+                  imageAlt: null,
+                  hint: null,
+                  hintImage: null,
+                  hintImageAlt: null,
+                  leftItems: [
+                    { id: 'l_1', text: 'Réacteur' },
+                    { id: 'l_2', text: 'Turbine' },
+                    { id: 'l_3', text: 'Condenseur' }
+                  ],
+                  rightItems: [
+                    { id: 'r_3', text: 'Refroidit la vapeur en eau liquide' },
+                    { id: 'r_1', text: 'Produit la chaleur par fission' },
+                    { id: 'r_2', text: 'Transforme la vapeur en mouvement de rotation' }
+                  ],
+                  correctPairs: { l_1: 'r_1', l_2: 'r_2', l_3: 'r_3' },
+                  explanation: 'Chaque organe assure une étape précise du cycle thermodynamique.'
+                },
+                {
+                  id: 'q_l1_004',
+                  type: 'ordering',
+                  pictogram: 'cerveau',
+                  text: 'Classez ces modes de production du moins émetteur au plus émetteur de CO2 :',
+                  image: null,
+                  imageAlt: null,
+                  hint: 'Les énergies bas-carbone arrivent en tête, les fossiles en dernier.',
+                  hintImage: null,
+                  hintImageAlt: null,
+                  orderItems: [
+                    { id: 'o_nuc', text: 'Nucléaire' },
+                    { id: 'o_hydro', text: 'Hydraulique' },
+                    { id: 'o_gaz', text: 'Gaz' },
+                    { id: 'o_charbon', text: 'Charbon' }
+                  ],
+                  correctOrderIds: ['o_nuc', 'o_hydro', 'o_gaz', 'o_charbon'],
+                  explanation: 'Le nucléaire et l\'hydraulique émettent très peu de CO2, loin devant le gaz puis le charbon.'
+                },
+                {
+                  id: 'q_l1_005',
+                  type: 'categorize',
+                  pictogram: 'oeil',
+                  text: 'Associez chaque élément au circuit correspondant dans un REP :',
+                  image: null,
+                  imageAlt: null,
+                  hint: 'Le primaire reste liquide dans la cuve, le secondaire fait tourner la turbine et le 3e évacue la chaleur.',
+                  hintImage: null,
+                  hintImageAlt: null,
+                  categories: [
+                    { id: 'cat_primaire', text: 'Circuit primaire' },
+                    { id: 'cat_secondaire', text: 'Circuit secondaire' },
+                    { id: 'cat_refroid', text: 'Circuit de refroidissement' }
+                  ],
+                  categoryItems: [
+                    { id: 'item_cuve', text: 'Cuve du réacteur (155 bars)' },
+                    { id: 'item_vapeur', text: 'Vapeur haute pression' },
+                    { id: 'item_turbine', text: 'Turbine à vapeur' },
+                    { id: 'item_tour', text: 'Tour aéroréfrigérante' }
+                  ],
+                  correctCategories: {
+                    item_cuve: 'cat_primaire',
+                    item_vapeur: 'cat_secondaire',
+                    item_turbine: 'cat_secondaire',
+                    item_tour: 'cat_refroid'
+                  },
+                  explanation: 'Les trois circuits d\'un REP sont physiquement séparés.'
+                },
+                {
+                  id: 'q_l1_006',
+                  type: 'fill_in_blanks',
+                  pictogram: 'oeil',
+                  text: 'Complétez le fonctionnement de la production d\'électricité :',
+                  image: null,
+                  imageAlt: null,
+                  hint: 'Pensez à l\'ordre entre la vapeur, la pièce qui tourne et celle qui produit le courant.',
+                  hintImage: null,
+                  hintImageAlt: null,
+                  blankText: 'Dans une centrale nucléaire, la chaleur transforme l\'eau en {{b1}} sous pression. Celle-ci fait tourner une {{b2}}, qui entraîne un {{b3}} pour produire de l\'électricité.',
+                  blankWords: [
+                    { id: 'w_vapeur', text: 'vapeur' },
+                    { id: 'w_turbine', text: 'turbine' },
+                    { id: 'w_alternateur', text: 'alternateur' },
+                    { id: 'w_glace', text: 'glace' },
+                    { id: 'w_batterie', text: 'batterie' }
+                  ],
+                  correctBlanks: {
+                    b1: 'w_vapeur',
+                    b2: 'w_turbine',
+                    b3: 'w_alternateur'
+                  },
+                  explanation: 'La vapeur sous pression fait tourner la turbine qui entraîne l\'alternateur.'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+  }
+
+  /* ========================================================================
+     IDENTIFIANTS AUTOMATIQUES & NORMALISATION JSON
+     ======================================================================== */
+  function collectAllIds(d) {
+    const levels = new Set(), themes = new Set(), questions = new Set();
+    (d.levels || []).forEach(l => {
+      if (l.id) levels.add(l.id);
+      (l.themes || []).forEach(t => {
+        if (t.id) themes.add(t.id);
+        (t.questions || []).forEach(q => { if (q.id) questions.add(q.id); });
+      });
+    });
+    return { levels, themes, questions };
+  }
+
+  function genLevelId(d) {
+    const used = collectAllIds(d).levels;
+    let n = 1;
+    while (used.has(`level_${n}`)) n++;
+    return `level_${n}`;
+  }
+
+  function genThemeId(d, levelIndex) {
+    const used = collectAllIds(d).themes;
+    let n = 1;
+    while (used.has(`theme_l${levelIndex + 1}_${n}`)) n++;
+    return `theme_l${levelIndex + 1}_${n}`;
+  }
+
+  function genQuestionId(d, levelIndex) {
+    const used = collectAllIds(d).questions;
+    let n = 1;
+    while (used.has(`q_l${levelIndex + 1}_${String(n).padStart(3, '0')}`)) n++;
+    return `q_l${levelIndex + 1}_${String(n).padStart(3, '0')}`;
+  }
+
+  function findDuplicateIds(d) {
+    const seenL = new Set(), seenT = new Set(), seenQ = new Set(), dups = [];
+    (d.levels || []).forEach(l => {
+      if (seenL.has(l.id)) dups.push(l.id); else seenL.add(l.id);
+      (l.themes || []).forEach(t => {
+        if (seenT.has(t.id)) dups.push(t.id); else seenT.add(t.id);
+        (t.questions || []).forEach(q => {
+          if (seenQ.has(q.id)) dups.push(q.id); else seenQ.add(q.id);
+        });
+      });
+    });
+    return dups;
+  }
+
+  function deduplicateIds(d) {
+    const seenL = new Set(), seenT = new Set(), seenQ = new Set();
+    (d.levels || []).forEach((l, li) => {
+      if (!l.id || seenL.has(l.id)) l.id = genLevelId(d);
+      seenL.add(l.id);
+      (l.themes || []).forEach(t => {
+        if (!t.id || seenT.has(t.id)) t.id = genThemeId(d, li);
+        seenT.add(t.id);
+        (t.questions || []).forEach(q => {
+          if (!q.id || seenQ.has(q.id)) q.id = genQuestionId(d, li);
+          seenQ.add(q.id);
+        });
+      });
+    });
+  }
+
+  function ensureStructure(obj, autoDedup = false) {
+    if (!obj || typeof obj !== 'object') obj = getEmptyData();
+    delete obj.schemaVersion;
+    delete obj.config;
+    if (!obj.metadata || typeof obj.metadata !== 'object') obj.metadata = {};
+    obj.metadata.title = String(obj.metadata.title ?? '');
+    obj.metadata.version = String(obj.metadata.version ?? '1.0.0');
+    obj.metadata.updatedAt = String(obj.metadata.updatedAt || nowTimestamp());
+    if (!Array.isArray(obj.levels)) obj.levels = [];
+
+    obj.levels.forEach((l, li) => {
+      if (!l.id) l.id = `level_${li + 1}`;
+      l.label = String(l.label ?? '');
+      l.description = String(l.description ?? '');
+      delete l.internalTag;
+      if (!Array.isArray(l.themes)) l.themes = [];
+
+      l.themes.forEach((t, ti) => {
+        if (!t.id) t.id = `theme_l${li + 1}_${ti + 1}`;
+        t.label = String(t.label ?? '');
+        t.description = (t.description !== null && t.description !== undefined && String(t.description).trim() !== '')
+          ? String(t.description)
+          : null;
+        t.icon = t.icon ? String(t.icon) : '';
+        if (!Array.isArray(t.questions)) t.questions = [];
+
+        t.questions.forEach((q, qi) => {
+          if (!q.id) q.id = `q_l${li + 1}_${String(qi + 1).padStart(3, '0')}`;
+          if (!['single_choice', 'multiple_choice', 'matching', 'ordering', 'categorize', 'fill_in_blanks'].includes(q.type)) {
+            q.type = 'single_choice';
+          }
+          if (q.pictogram === 'eye') q.pictogram = 'oeil';
+          else if (q.pictogram === 'brain') q.pictogram = 'cerveau';
+          q.pictogram = ['oeil', 'cerveau'].includes(q.pictogram) ? q.pictogram : '';
+          q.text = String(q.text ?? '');
+          q.image = q.image ? String(q.image) : null;
+          q.imageAlt = q.imageAlt ? String(q.imageAlt) : null;
+          q.hint = (q.hint && String(q.hint).trim()) ? String(q.hint) : null;
+          q.hintImage = (q.hintImage && String(q.hintImage).trim()) ? String(q.hintImage).trim() : null;
+          q.hintImageAlt = (q.hintImageAlt && String(q.hintImageAlt).trim()) ? String(q.hintImageAlt) : null;
+          q.explanation = String(q.explanation ?? '');
+
+          if (q.type === 'matching') {
+            if (!Array.isArray(q.leftItems)) q.leftItems = [];
+            if (!Array.isArray(q.rightItems)) q.rightItems = [];
+            if (!q.correctPairs || typeof q.correctPairs !== 'object') q.correctPairs = {};
+            delete q.options; delete q.correctOptionIds;
+            delete q.orderItems; delete q.correctOrderIds;
+            delete q.categories; delete q.categoryItems; delete q.correctCategories;
+            delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+          } else if (q.type === 'ordering') {
+            if (!Array.isArray(q.orderItems)) q.orderItems = [];
+            q.orderItems = q.orderItems.map(it => ({
+              id: String(it && it.id !== undefined ? it.id : ''),
+              text: String(it && it.text !== undefined ? it.text : '')
+            }));
+            if (!Array.isArray(q.correctOrderIds)) {
+              q.correctOrderIds = q.orderItems.map(it => it.id);
+            } else {
+              q.correctOrderIds = q.correctOrderIds.map(id => String(id ?? ''));
+            }
+            delete q.options; delete q.correctOptionIds;
+            delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+            delete q.categories; delete q.categoryItems; delete q.correctCategories;
+            delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+          } else if (q.type === 'categorize') {
+            if (!Array.isArray(q.categories)) q.categories = [];
+            q.categories = q.categories.map(c => ({
+              id: String(c && c.id !== undefined ? c.id : ''),
+              text: String(c && c.text !== undefined ? c.text : '')
+            }));
+            if (!Array.isArray(q.categoryItems)) q.categoryItems = [];
+            q.categoryItems = q.categoryItems.map(it => ({
+              id: String(it && it.id !== undefined ? it.id : ''),
+              text: String(it && it.text !== undefined ? it.text : '')
+            }));
+            if (!q.correctCategories || typeof q.correctCategories !== 'object' || Array.isArray(q.correctCategories)) {
+              q.correctCategories = {};
+            }
+            delete q.options; delete q.correctOptionIds;
+            delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+            delete q.orderItems; delete q.correctOrderIds;
+            delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+          } else if (q.type === 'fill_in_blanks') {
+            q.blankText = String(q.blankText ?? '');
+            if (!Array.isArray(q.blankWords)) q.blankWords = [];
+            q.blankWords = q.blankWords.map(w => ({
+              id: String(w && w.id !== undefined ? w.id : ''),
+              text: String(w && w.text !== undefined ? w.text : '')
+            }));
+            if (!q.correctBlanks || typeof q.correctBlanks !== 'object' || Array.isArray(q.correctBlanks)) {
+              q.correctBlanks = {};
+            }
+            delete q.options; delete q.correctOptionIds;
+            delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+            delete q.orderItems; delete q.correctOrderIds;
+            delete q.categories; delete q.categoryItems; delete q.correctCategories;
+          } else {
+            if (!Array.isArray(q.options)) q.options = [{ id: 'a', text: '' }, { id: 'b', text: '' }];
+            if (!Array.isArray(q.correctOptionIds)) q.correctOptionIds = [];
+            delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+            delete q.orderItems; delete q.correctOrderIds;
+            delete q.categories; delete q.categoryItems; delete q.correctCategories;
+            delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+          }
+        });
+      });
+    });
+
+    if (autoDedup) deduplicateIds(obj);
+    return obj;
+  }
+
+  /* ========================================================================
+     VALIDATION BLOQUANTE (ORDERING, CATEGORIZE, FILL_IN_BLANKS)
+     ======================================================================== */
+  function validateOrderingQuestion(q) {
+    const errors = [];
+    const items = Array.isArray(q.orderItems) ? q.orderItems : [];
+    const corr = Array.isArray(q.correctOrderIds) ? q.correctOrderIds : [];
+    if (items.length < 2) errors.push('orderItems doit contenir au moins 2 éléments.');
+
+    const itemIds = new Set();
+    let emptyId = false, dupId = false, emptyTxt = false;
+    items.forEach(it => {
+      const id = String(it && it.id ? it.id : '').trim();
+      const txt = String(it && it.text ? it.text : '').trim();
+      if (!id) emptyId = true;
+      else if (itemIds.has(id)) dupId = true;
+      else itemIds.add(id);
+      if (!txt) emptyTxt = true;
+    });
+    if (emptyId) errors.push('Chaque élément doit avoir un id non vide.');
+    if (dupId) errors.push('Les id de orderItems doivent être uniques.');
+    if (emptyTxt) errors.push('Chaque élément doit avoir un texte non vide.');
+
+    if (!corr.length) {
+      errors.push('correctOrderIds ne doit pas être vide.');
+    } else {
+      const corrSet = new Set();
+      let dupCorr = false, unkCorr = false;
+      corr.forEach(raw => {
+        const id = String(raw || '').trim();
+        if (corrSet.has(id)) dupCorr = true;
+        corrSet.add(id);
+        if (!itemIds.has(id)) unkCorr = true;
+      });
+      if (dupCorr) errors.push('correctOrderIds contient un doublon.');
+      if (unkCorr) errors.push('correctOrderIds contient un id absent de orderItems.');
+      const missing = [...itemIds].filter(id => !corrSet.has(id));
+      if (missing.length) errors.push(`Manquant dans correctOrderIds : ${missing.join(', ')}.`);
+    }
+    return errors;
+  }
+
+  function validateCategorizeQuestion(q) {
+    const errors = [];
+    const cats = Array.isArray(q.categories) ? q.categories : [];
+    const items = Array.isArray(q.categoryItems) ? q.categoryItems : [];
+    const mapping = (q.correctCategories && typeof q.correctCategories === 'object' && !Array.isArray(q.correctCategories))
+      ? q.correctCategories : {};
+
+    if (cats.length < 2) errors.push('categories doit contenir au moins 2 catégories.');
+    const catIds = new Set();
+    let eCatId = false, dCatId = false, eCatTxt = false;
+    cats.forEach(c => {
+      const id = String(c && c.id ? c.id : '').trim();
+      const txt = String(c && c.text ? c.text : '').trim();
+      if (!id) eCatId = true;
+      else if (catIds.has(id)) dCatId = true;
+      else catIds.add(id);
+      if (!txt) eCatTxt = true;
+    });
+    if (eCatId) errors.push('Chaque catégorie doit avoir un id non vide.');
+    if (dCatId) errors.push('Les id des catégories doivent être uniques.');
+    if (eCatTxt) errors.push('Chaque catégorie doit avoir un texte non vide.');
+
+    if (items.length < 2) errors.push('categoryItems doit contenir au moins 2 éléments.');
+    const itemIds = new Set();
+    let eItId = false, dItId = false, eItTxt = false;
+    items.forEach(it => {
+      const id = String(it && it.id ? it.id : '').trim();
+      const txt = String(it && it.text ? it.text : '').trim();
+      if (!id) eItId = true;
+      else if (itemIds.has(id)) dItId = true;
+      else itemIds.add(id);
+      if (!txt) eItTxt = true;
+    });
+    if (eItId) errors.push('Chaque élément doit avoir un id non vide.');
+    if (dItId) errors.push('Les id des éléments doivent être uniques.');
+    if (eItTxt) errors.push('Chaque élément doit avoir un texte non vide.');
+
+    const keys = Object.keys(mapping);
+    if (!keys.length) {
+      errors.push('correctCategories ne doit pas être vide.');
+    } else {
+      const unkItems = keys.filter(k => !itemIds.has(k));
+      if (unkItems.length) errors.push(`Clé(s) inconnue(s) dans correctCategories (${unkItems.join(', ')}).`);
+      const unkCats = [...new Set(keys.map(k => String(mapping[k] || '').trim()).filter(v => v && !catIds.has(v)))];
+      if (unkCats.length) errors.push(`Catégorie(s) invalide(s) (${unkCats.join(', ')}).`);
+      const missItems = [...itemIds].filter(id => !Object.prototype.hasOwnProperty.call(mapping, id) || !String(mapping[id] || '').trim());
+      if (missItems.length) errors.push(`Élément(s) sans catégorie (${missItems.join(', ')}).`);
+    }
+    return errors;
+  }
+
+  function parseBlankText(text) {
+    const src = String(text || '');
+    const re = /\{\{\s*([A-Za-z0-9_-]+)\s*\}\}/g;
+    const blankIds = [];
+    const seen = new Set();
+    const duplicateBlankIds = [];
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const id = m[1];
+      if (seen.has(id)) {
+        if (!duplicateBlankIds.includes(id)) duplicateBlankIds.push(id);
+      } else {
+        seen.add(id);
+      }
+      blankIds.push(id);
+    }
+    const stripped = src.replace(re, '');
+    const hasMalformedBraces = /\{\{|\}\}/.test(stripped);
+    return { blankIds, uniqueBlankIds: [...seen], duplicateBlankIds, hasMalformedBraces };
+  }
+
+  function validateFillInBlanksQuestion(q) {
+    const errors = [];
+    const text = String(q.blankText || '');
+    const words = Array.isArray(q.blankWords) ? q.blankWords : [];
+    const mapping = (q.correctBlanks && typeof q.correctBlanks === 'object' && !Array.isArray(q.correctBlanks))
+      ? q.correctBlanks : {};
+
+    if (!text.trim()) errors.push('blankText doit être non vide.');
+    const parsed = parseBlankText(text);
+    if (parsed.hasMalformedBraces) errors.push('Double accolade mal formée ou orpheline ({{ ou }}) dans blankText.');
+    if (parsed.blankIds.length === 0) errors.push('blankText doit contenir au moins 1 trou {{id}}.');
+    if (parsed.duplicateBlankIds.length) errors.push(`Trou(s) en doublon : ${parsed.duplicateBlankIds.join(', ')}.`);
+    if (words.length < parsed.uniqueBlankIds.length) {
+      errors.push(`blankWords (${words.length}) doit contenir au moins autant de mots que de trous (${parsed.uniqueBlankIds.length}).`);
+    }
+
+    const wordIds = new Set();
+    let eWId = false, dWId = false, eWTxt = false;
+    words.forEach(w => {
+      const id = String(w && w.id ? w.id : '').trim();
+      const txt = String(w && w.text ? w.text : '').trim();
+      if (!id) eWId = true;
+      else if (wordIds.has(id)) dWId = true;
+      else wordIds.add(id);
+      if (!txt) eWTxt = true;
+    });
+    if (eWId) errors.push('Chaque entrée de blankWords doit avoir un id non vide.');
+    if (dWId) errors.push('Les id de blankWords doivent être uniques.');
+    if (eWTxt) errors.push('Chaque entrée de blankWords doit avoir un texte non vide.');
+
+    const blankIdSet = new Set(parsed.uniqueBlankIds);
+    const unkBlanks = Object.keys(mapping).filter(k => !blankIdSet.has(k));
+    if (unkBlanks.length) errors.push(`correctBlanks contient des trous absents de blankText (${unkBlanks.join(', ')}).`);
+
+    const missBlanks = [], unkWords = [], usedWords = new Set(), reusedWords = [];
+    parsed.uniqueBlankIds.forEach(bId => {
+      const wId = String(mapping[bId] || '').trim();
+      if (!wId) missBlanks.push(bId);
+      else if (!wordIds.has(wId)) unkWords.push(`${bId}→${wId}`);
+      else {
+        if (usedWords.has(wId) && !reusedWords.includes(wId)) reusedWords.push(wId);
+        usedWords.add(wId);
+      }
+    });
+    if (missBlanks.length) errors.push(`Trou(s) sans mot associé : ${missBlanks.join(', ')}.`);
+    if (unkWords.length) errors.push(`Mot(s) introuvable(s) dans blankWords : ${unkWords.join(', ')}.`);
+    if (reusedWords.length) errors.push(`Mot(s) utilisé(s) plusieurs fois (${reusedWords.join(', ')}) : créez deux entrées distinctes.`);
+    return errors;
+  }
+
+  function validateQuestionBlocking(q) {
+    if (q.type === 'ordering') return validateOrderingQuestion(q);
+    if (q.type === 'categorize') return validateCategorizeQuestion(q);
+    if (q.type === 'fill_in_blanks') return validateFillInBlanksQuestion(q);
+    return [];
+  }
+
+  function validateAllBlockingQuestions(d) {
+    const issues = [];
+    (d.levels || []).forEach((l, li) => {
+      (l.themes || []).forEach((t, ti) => {
+        (t.questions || []).forEach((q, qi) => {
+          const errs = validateQuestionBlocking(q);
+          if (errs.length) {
+            issues.push({
+              qId: q.id,
+              qType: q.type,
+              keys: [`L:${li}`, `T:${li}:${ti}`, `Q:${li}:${ti}:${qi}`],
+              errors: errs
+            });
+          }
+        });
+      });
+    });
+    return issues;
+  }
+
+  async function checkBlockingBeforeSave() {
+    const issues = validateAllBlockingQuestions(data);
+    if (!issues.length) return true;
+    const summary = issues.slice(0, 4).map(it => `• ${it.qId} (${it.qType}) : ${it.errors.join(' ')}`).join('\n');
+    const more = issues.length > 4 ? `\n... et ${issues.length - 4} autre(s) question(s).` : '';
+    const go = await openDialog({
+      title: 'Validation bloquante',
+      message: `Enregistrement bloqué car ${issues.length} question(s) contiennent des erreurs :\n\n${summary}${more}`,
+      buttons: [
+        { label: 'Fermer', value: false },
+        { label: 'Aller à la 1re erreur', cls: 'primary', value: true }
+      ]
+    });
+    if (go) {
+      const first = issues[0];
+      first.keys.forEach(k => openKeys.add(k));
+      renderAll();
+      const target = elScroll.querySelector(`[data-key="${CSS.escape(first.keys[first.keys.length - 1])}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return false;
+  }
+
+  /* ========================================================================
+     MÉLANGE & DÉRANGEMENT (MATCHING / ORDERING / CATEGORIZE / BLANKS)
+     ======================================================================== */
+  function shuffleArray(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function shuffleOrderingIds(correctIds) {
+    const arr = correctIds.slice();
+    if (arr.length <= 1) return arr;
+    const isSame = a => a.every((v, i) => v === correctIds[i]);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (!isSame(arr)) return arr;
+    }
+    [arr[0], arr[1]] = [arr[1], arr[0]];
+    return arr;
+  }
+
+  function hasDirectAlignment(q) {
+    const n = Math.min(q.leftItems.length, q.rightItems.length);
+    for (let i = 0; i < n; i++) {
+      if (q.correctPairs[q.leftItems[i].id] === q.rightItems[i].id) return true;
+    }
+    return false;
+  }
+
+  function derangeRightItems(q) {
+    const arr = q.rightItems;
+    if (arr.length <= 1) return;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (!hasDirectAlignment(q)) return;
+    }
+    arr.push(arr.shift());
+  }
+
+  /* ========================================================================
+     FICHIERS LOCAUX (OUVRIR / ENREGISTRER / EXPORTER JSON)
+     ======================================================================== */
+  async function openLocalJsonFile() {
+    if (!(await confirmDiscard())) return;
+
+    if (typeof window.showOpenFilePicker === 'function') {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Fichier Quiz JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const file = await handle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        currentFileHandle = handle;
+        currentFileName = file.name;
+        data = ensureStructure(parsed, false);
+        openKeys.clear();
+        updateFilePill();
+        setDirty(false);
+        renderAll();
+        syncJsonFromData();
+        toast(`${file.name} ouvert (enregistrement direct Ctrl+S activé)`);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // Repli input file si FSA refusé
+      }
+    }
+
+    $('fileOpenInput').value = '';
+    $('fileOpenInput').click();
+  }
+
+  $('fileOpenInput').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      currentFileHandle = null;
+      currentFileName = file.name;
+      data = ensureStructure(parsed, false);
+      openKeys.clear();
+      updateFilePill();
+      setDirty(false);
+      renderAll();
+      syncJsonFromData();
+      toast(`${file.name} chargé`);
+    } catch (err) {
+      toast('JSON invalide : ' + err.message);
+    }
+  });
+
+  async function saveDirectJson() {
+    if (!currentFileHandle) {
+      await exportJsonFile();
+      return;
+    }
+    if (!(await checkBlockingBeforeSave())) return;
+    try {
+      data.metadata.updatedAt = nowTimestamp();
+      renderMetaDate();
+      syncJsonFromData();
+      const writable = await currentFileHandle.createWritable();
+      await writable.write(JSON.stringify(data, null, 2) + '\n');
+      await writable.close();
+      setDirty(false);
+      toast(`${currentFileName} enregistré directement`);
+    } catch (err) {
+      toast('Erreur d\'enregistrement : ' + err.message);
+    }
+  }
+
+  async function exportJsonFile() {
+    if (!(await checkBlockingBeforeSave())) return;
+    data.metadata.updatedAt = nowTimestamp();
+    renderMetaDate();
+    syncJsonFromData();
+    const content = JSON.stringify(data, null, 2) + '\n';
+
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: currentFileName || 'quiz.json',
+          types: [{ description: 'Fichier Quiz JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(content);
+        await writable.close();
+        currentFileHandle = handle;
+        currentFileName = handle.name || 'quiz.json';
+        updateFilePill();
+        setDirty(false);
+        toast(`${currentFileName} exporté`);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const blob = new Blob([content], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = currentFileName || 'quiz.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    setDirty(false);
+    toast(`Téléchargement de ${a.download} lancé`);
+  }
+
+  /* ========================================================================
+     GESTIONNAIRE DE MÉDIAS LOCAUX (FSA + FALLBACK WEBKITDIRECTORY)
+     ======================================================================== */
+  function clearLocalImages() {
+    localImages.forEach(img => {
+      if (img.url && img.url.startsWith('blob:')) URL.revokeObjectURL(img.url);
+    });
+    localImages.clear();
+  }
+
+  function refreshDatalist() {
+    const dl = $('imagesDatalist');
+    dl.innerHTML = '';
+    [...localImages.values()]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .forEach(img => {
+        const opt = document.createElement('option');
+        opt.value = img.path;
+        dl.appendChild(opt);
+      });
+    updateMediaBadge();
+  }
+
+  function registerLocalFile(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!ALLOWED_EXT.has(ext)) return null;
+    const path = `images/${file.name}`;
+    const prev = localImages.get(path);
+    if (prev && prev.url && prev.url.startsWith('blob:')) URL.revokeObjectURL(prev.url);
+    const url = URL.createObjectURL(file);
+    localImages.set(path, { name: file.name, path, size: file.size, url });
+    return path;
+  }
+
+  async function linkLocalImagesFolder() {
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+        imagesDirHandle = dir;
+        mediaFolderMode = 'fsa';
+        clearLocalImages();
+        for await (const [name, handle] of dir.entries()) {
+          if (handle.kind !== 'file') continue;
+          const ext = name.split('.').pop().toLowerCase();
+          if (!ALLOWED_EXT.has(ext)) continue;
+          const file = await handle.getFile();
+          registerLocalFile(file);
+        }
+        refreshDatalist();
+        refreshVisibleThumbnails();
+        if ($('mediaModal').classList.contains('open')) renderMediaModal();
+        if ($('pickerModal').classList.contains('open')) renderPickerModal();
+        toast(`Dossier "${dir.name}" associé (${localImages.size} image(s), lecture/écriture)`);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    $('folderFallbackInput').value = '';
+    $('folderFallbackInput').click();
+  }
+
+  $('folderFallbackInput').addEventListener('change', e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    imagesDirHandle = null;
+    mediaFolderMode = 'webkit';
+    clearLocalImages();
+    files.forEach(f => registerLocalFile(f));
+    refreshDatalist();
+    refreshVisibleThumbnails();
+    if ($('mediaModal').classList.contains('open')) renderMediaModal();
+    if ($('pickerModal').classList.contains('open')) renderPickerModal();
+    toast(`${localImages.size} image(s) chargée(s) en aperçu`);
+  });
+
+  async function addLocalImageFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return [];
+    const added = [];
+    for (const file of files) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!ALLOWED_EXT.has(ext)) continue;
+      if (imagesDirHandle) {
+        try {
+          const fh = await imagesDirHandle.getFileHandle(file.name, { create: true });
+          const wr = await fh.createWritable();
+          await wr.write(file);
+          await wr.close();
+        } catch (err) {
+          toast(`Copie impossible dans le dossier (${file.name}) : ${err.message}`);
+        }
+      }
+      const p = registerLocalFile(file);
+      if (p) added.push(p);
+    }
+    refreshDatalist();
+    refreshVisibleThumbnails();
+    if ($('mediaModal').classList.contains('open')) renderMediaModal();
+    if ($('pickerModal').classList.contains('open')) renderPickerModal();
+    if (added.length) {
+      toast(imagesDirHandle
+        ? `${added.length} image(s) copiée(s) dans le dossier associé`
+        : `${added.length} image(s) ajoutée(s) à l'aperçu (pensez à les placer dans images/)`);
+    }
+    return added;
+  }
+
+  function getImageSrc(path) {
+    const entry = localImages.get(path);
+    return entry ? entry.url : path;
+  }
+
+  function getReferencedMedia() {
+    const refs = [];
+    (data.levels || []).forEach((l, li) => {
+      const lKey = `L:${li}`;
+      (l.themes || []).forEach((t, ti) => {
+        const tKey = `T:${li}:${ti}`;
+        if (t.icon && t.icon.trim()) refs.push({ path: t.icon.trim(), label: `${l.label || l.id} › ${t.label || t.id} (icône)`, keys: [lKey, tKey] });
+        (t.questions || []).forEach((q, qi) => {
+          const qKey = `Q:${li}:${ti}:${qi}`;
+          if (q.image && q.image.trim()) refs.push({ path: q.image.trim(), label: `${l.label || l.id} › ${t.label || t.id} › ${q.id}`, keys: [lKey, tKey, qKey] });
+          if (q.hintImage && q.hintImage.trim()) refs.push({ path: q.hintImage.trim(), label: `${l.label || l.id} › ${t.label || t.id} › ${q.id} (indice)`, keys: [lKey, tKey, qKey] });
+        });
+      });
+    });
+    return refs;
+  }
+
+  function updateMediaBadge() {
+    const refs = data ? getReferencedMedia() : [];
+    const missing = localImages.size > 0 ? refs.filter(r => !localImages.has(r.path)).length : 0;
+    const b = $('mediaBadge');
+    b.textContent = missing > 0 ? `${localImages.size} · ${missing} ⚠` : String(localImages.size);
+    b.style.color = missing > 0 ? 'var(--err)' : '';
+  }
+
+  function openLightbox(path) {
+    const img = $('lightboxImg');
+    img.src = getImageSrc(path);
+    img.onload = () => {
+      const info = localImages.get(path);
+      const sizeStr = info ? ` · ${(info.size / 1024).toFixed(1)} Ko` : '';
+      $('lightboxInfo').textContent = `${path} (${img.naturalWidth}×${img.naturalHeight}px${sizeStr})`;
+    };
+    $('lightboxInfo').textContent = path;
+    $('lightbox').classList.add('open');
+  }
+
+  function openImagePicker(currentVal, onSelect) {
+    pickerCurrentVal = currentVal || '';
+    pickerCallback = onSelect;
+    $('pickerFilter').value = '';
+    renderPickerModal();
+    $('pickerModal').classList.add('open');
+    $('pickerFilter').focus();
+  }
+
+  function renderPickerModal() {
+    const q = $('pickerFilter').value.trim().toLowerCase();
+    const list = [...localImages.values()]
+      .filter(img => !q || img.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const body = $('pickerBody');
+    body.innerHTML = '';
+
+    if (!list.length) {
+      body.innerHTML = `<p style="color:var(--muted)">${localImages.size ? 'Aucune image ne correspond au filtre.' : 'Aucune image chargée. Cliquez sur "📁 Dossier images/" pour associer votre dossier local.'}</p>`;
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'gallery';
+    list.forEach(img => {
+      const item = document.createElement('div');
+      item.className = 'g-item selectable' + (img.path === pickerCurrentVal ? ' selected' : '');
+      item.innerHTML = `
+        <img src="${escapeHtml(img.url)}" alt="">
+        <div class="g-name">${escapeHtml(img.name)}</div>
+        <div class="g-meta">${(img.size / 1024).toFixed(1)} Ko</div>`;
+      item.onclick = () => {
+        if (pickerCallback) pickerCallback(img.path);
+        $('pickerModal').classList.remove('open');
+      };
+      grid.appendChild(item);
+    });
+    body.appendChild(grid);
+  }
+
+  function buildMediaInput(value, placeholder, onChange) {
+    const wrap = document.createElement('div');
+    wrap.className = 'media-field';
+
+    const status = document.createElement('span');
+    status.className = 'img-status';
+
+    const thumb = document.createElement('img');
+    thumb.className = 'thumb';
+    thumb.title = 'Cliquer pour agrandir';
+    thumb.addEventListener('click', () => { if (input.value.trim()) openLightbox(input.value.trim()); });
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = value || '';
+    input.placeholder = placeholder;
+    input.setAttribute('list', 'imagesDatalist');
+
+    const btnPick = document.createElement('button');
+    btnPick.type = 'button';
+    btnPick.className = 'sm icon-btn';
+    btnPick.textContent = '🖼️';
+    btnPick.title = 'Choisir parmi les images locales';
+    btnPick.addEventListener('click', () => {
+      openImagePicker(input.value.trim(), selectedPath => {
+        input.value = selectedPath;
+        refreshStatus();
+        onChange(selectedPath);
+      });
+    });
+
+    const btnAdd = document.createElement('button');
+    btnAdd.type = 'button';
+    btnAdd.className = 'sm icon-btn';
+    btnAdd.textContent = '⬆';
+    btnAdd.title = 'Ajouter une image locale';
+    btnAdd.addEventListener('click', () => {
+      const p = document.createElement('input');
+      p.type = 'file';
+      p.accept = '.svg,.png,.jpg,.jpeg,.webp,.gif';
+      p.onchange = async () => {
+        const added = await addLocalImageFiles(p.files);
+        if (added[0]) {
+          input.value = added[0];
+          refreshStatus();
+          onChange(added[0]);
+        }
+      };
+      p.click();
+    });
+
+    function refreshStatus() {
+      const p = input.value.trim();
+      if (!p) {
+        status.className = 'img-status';
+        status.title = 'Aucune image';
+        thumb.classList.remove('visible');
+        return;
+      }
+      const inMap = localImages.has(p);
+      if (inMap) {
+        status.className = 'img-status ok';
+        status.title = 'Trouvée dans le dossier images/ local';
+        thumb.src = getImageSrc(p);
+        thumb.classList.add('visible');
+      } else if (localImages.size > 0) {
+        status.className = 'img-status err';
+        status.title = 'Introuvable dans le dossier images/ associé';
+        thumb.classList.remove('visible');
+      } else {
+        // Mode chemin relatif sans dossier associé : tentative d'affichage directe
+        thumb.onload = () => {
+          status.className = 'img-status ok';
+          status.title = 'Aperçu relatif chargé';
+          thumb.classList.add('visible');
+        };
+        thumb.onerror = () => {
+          status.className = 'img-status';
+          status.title = 'Associez le dossier images/ pour prévisualiser';
+          thumb.classList.remove('visible');
+        };
+        thumb.src = p;
+      }
+    }
+
+    input.addEventListener('input', () => { refreshStatus(); onChange(input.value.trim()); });
+    wrap.addEventListener('dragover', e => { e.preventDefault(); wrap.classList.add('dragover'); });
+    wrap.addEventListener('dragleave', () => wrap.classList.remove('dragover'));
+    wrap.addEventListener('drop', async e => {
+      e.preventDefault();
+      wrap.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        const added = await addLocalImageFiles([e.dataTransfer.files[0]]);
+        if (added[0]) {
+          input.value = added[0];
+          refreshStatus();
+          onChange(added[0]);
+        }
+      }
+    });
+
+    wrap.dataset.mediaRefresh = '1';
+    wrap._refreshStatus = refreshStatus;
+    refreshStatus();
+    wrap.append(status, thumb, input, btnPick, btnAdd);
+    return wrap;
+  }
+
+  function refreshVisibleThumbnails() {
+    elScroll.querySelectorAll('[data-media-refresh]').forEach(el => el._refreshStatus && el._refreshStatus());
+  }
+
+  function renderMediaModal() {
+    const refs = getReferencedMedia();
+    const refPaths = new Set(refs.map(r => r.path));
+    const missing = refs.filter(r => !localImages.has(r.path));
+    const unused = [...localImages.values()].filter(img => !refPaths.has(img.path));
+
+    $('tabCntGallery').textContent = localImages.size;
+    $('tabCntMissing').textContent = missing.length;
+    $('tabCntUnused').textContent = unused.length;
+
+    document.querySelectorAll('#mediaModal .tabs button').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === activeMediaTab);
+    });
+
+    const body = $('mediaModalBody');
+    body.innerHTML = '';
+
+    const infoBar = document.createElement('div');
+    infoBar.className = 'media-info-bar';
+    const modeMsg = mediaFolderMode === 'fsa'
+      ? `✅ Dossier local associé en lecture/écriture (${localImages.size} image(s)). Les images ajoutées y sont copiées automatiquement.`
+      : mediaFolderMode === 'webkit'
+        ? `ℹ️ Dossier chargé en lecture seule (${localImages.size} image(s)).`
+        : 'ℹ️ Aucun dossier images/ associé. Cliquez sur "📁 Associer dossier images/" pour activer la galerie et l\'audit.';
+    infoBar.innerHTML = `<span>${modeMsg}</span>`;
+    body.appendChild(infoBar);
+
+    if (activeMediaTab === 'gallery' || activeMediaTab === 'unused') {
+      const list = (activeMediaTab === 'gallery' ? [...localImages.values()] : unused)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (!list.length) {
+        body.innerHTML += `<p style="color:var(--muted)">${activeMediaTab === 'gallery' ? 'Aucune image chargée.' : 'Toutes les images locales sont utilisées.'}</p>`;
+        return;
+      }
+      const grid = document.createElement('div');
+      grid.className = 'gallery';
+      list.forEach(img => {
+        const item = document.createElement('div');
+        item.className = 'g-item';
+        const im = document.createElement('img');
+        im.src = img.url;
+        im.onclick = () => openLightbox(img.path);
+        const name = document.createElement('div');
+        name.className = 'g-name';
+        name.textContent = img.name;
+        const meta = document.createElement('div');
+        meta.className = 'g-meta';
+        meta.textContent = `${(img.size / 1024).toFixed(1)} Ko` + (refPaths.has(img.path) ? ' · utilisée' : ' · non utilisée');
+        const btnCopy = document.createElement('button');
+        btnCopy.className = 'sm';
+        btnCopy.textContent = 'Copier chemin';
+        btnCopy.onclick = () => copyText(img.path, `Copié : ${img.path}`);
+        item.append(im, name, meta, btnCopy);
+        grid.appendChild(item);
+      });
+      body.appendChild(grid);
+    } else {
+      if (!missing.length) {
+        body.innerHTML += '<p style="color:var(--ok)">Aucune image manquante.</p>';
+        return;
+      }
+      missing.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'card';
+        row.style.cssText = 'padding:8px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px';
+        row.innerHTML = `<span class="badge err">${escapeHtml(m.path)}</span><span style="flex:1;color:var(--muted)">${escapeHtml(m.label)}</span>`;
+        const btnGo = document.createElement('button');
+        btnGo.className = 'sm';
+        btnGo.textContent = 'Aller à';
+        btnGo.onclick = () => {
+          m.keys.forEach(k => openKeys.add(k));
+          $('mediaModal').classList.remove('open');
+          renderAll();
+          const target = elScroll.querySelector(`[data-key="${CSS.escape(m.keys[m.keys.length - 1])}"]`);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        row.appendChild(btnGo);
+        body.appendChild(row);
+      });
+    }
+  }
+
+  /* ========================================================================
+     SYNCHRONISATION JSON BIDIRECTIONNELLE
+     ======================================================================== */
+  function syncJsonFromData() {
+    const str = JSON.stringify(data, null, 2);
+    if (elJson.value !== str) elJson.value = str;
+    updateJsonMeta();
+    elErrBanner.classList.remove('show');
+    checkDuplicatesBanner();
+    updateStats();
+    updateMediaBadge();
+  }
+
+  function updateJsonMeta() {
+    const v = elJson.value;
+    const lines = v ? v.split('\n').length : 0;
+    $('jsonMeta').textContent = `${lines} L · ${v.length} car.`;
+  }
+
+  function checkDuplicatesBanner() {
+    const dups = findDuplicateIds(data);
+    if (dups.length) {
+      $('dupText').textContent = `Doublon(s) d'ID détecté(s) : ${[...new Set(dups)].join(', ')}`;
+      elDupBanner.classList.add('show');
+    } else {
+      elDupBanner.classList.remove('show');
+    }
+  }
+
+  function renderMetaDate() {
+    const inp = elScroll.querySelector('[data-meta-date]');
+    if (inp && data && data.metadata) inp.value = data.metadata.updatedAt;
+  }
+
+  function onDataChanged(reRender = false) {
+    if (data && data.metadata) {
+      data.metadata.updatedAt = nowTimestamp();
+      renderMetaDate();
+    }
+    setDirty(true);
+    syncJsonFromData();
+    if (reRender) renderAll();
+  }
+
+  elJson.addEventListener('input', () => {
+    updateJsonMeta();
+    setDirty(true);
+    clearTimeout(jsonTimer);
+    jsonTimer = setTimeout(() => {
+      try {
+        const parsed = JSON.parse(elJson.value);
+        data = ensureStructure(parsed, false);
+        data.metadata.updatedAt = nowTimestamp();
+        elErrBanner.classList.remove('show');
+        checkDuplicatesBanner();
+        renderAll();
+        updateStats();
+        updateMediaBadge();
+      } catch (e) {
+        elErrBanner.textContent = 'Erreur JSON : ' + e.message;
+        elErrBanner.classList.add('show');
+      }
+    }, 240);
+  });
+
+  elJson.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = elJson.selectionStart, end = elJson.selectionEnd;
+      elJson.value = elJson.value.slice(0, s) + '  ' + elJson.value.slice(end);
+      elJson.selectionStart = elJson.selectionEnd = s + 2;
+    }
+  });
+
+  /* ========================================================================
+     RENDU DE L'ÉDITEUR VISUEL (DÉPLIER / REPLIER GARANTI)
+     ======================================================================== */
+  function updateStats() {
+    if (!data) return;
+    let tCount = 0, qCount = 0;
+    data.levels.forEach(l => {
+      tCount += l.themes.length;
+      l.themes.forEach(t => { qCount += t.questions.length; });
+    });
+    $('stats').textContent = `${data.levels.length} parcours · ${tCount} thèmes · ${qCount} questions`;
+  }
+
+  function matchesFilter(obj) {
+    if (!filterText) return true;
+    return JSON.stringify(obj).toLowerCase().includes(filterText);
+  }
+
+  function toggleKey(key, card) {
+    if (openKeys.has(key)) {
+      openKeys.delete(key);
+      card.classList.add('collapsed');
+    } else {
+      openKeys.add(key);
+      card.classList.remove('collapsed');
+    }
+  }
+
+  function makeMoveDupDel(arr, idx, onDup, onDel) {
+    const wrap = document.createElement('div');
+    wrap.className = 'card-actions';
+
+    const bUp = document.createElement('button');
+    bUp.type = 'button';
+    bUp.className = 'sm icon-btn';
+    bUp.textContent = '↑';
+    bUp.title = 'Monter';
+    bUp.disabled = idx === 0;
+    bUp.onclick = () => { [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]]; onDataChanged(true); };
+
+    const bDn = document.createElement('button');
+    bDn.type = 'button';
+    bDn.className = 'sm icon-btn';
+    bDn.textContent = '↓';
+    bDn.title = 'Descendre';
+    bDn.disabled = idx === arr.length - 1;
+    bDn.onclick = () => { [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]]; onDataChanged(true); };
+
+    const bDup = document.createElement('button');
+    bDup.type = 'button';
+    bDup.className = 'sm icon-btn';
+    bDup.textContent = '⧉';
+    bDup.title = 'Dupliquer';
+    bDup.onclick = onDup;
+
+    const bDel = document.createElement('button');
+    bDel.type = 'button';
+    bDel.className = 'sm danger icon-btn';
+    bDel.textContent = '✕';
+    bDel.title = 'Supprimer';
+    bDel.onclick = onDel;
+
+    wrap.append(bUp, bDn, bDup, bDel);
+    return wrap;
+  }
+
+  function renderAll() {
+    if (!data) return;
+    const prevScroll = elScroll.scrollTop;
+    elScroll.innerHTML = '';
+
+    // Carte Métadonnées (toujours visible)
+    const metaCard = document.createElement('div');
+    metaCard.className = 'card';
+    metaCard.innerHTML = `
+      <div class="card-body" style="border-top:none">
+        <div class="grid g3">
+          <div><label>Titre du quiz</label><input type="text" data-m="title" value="${escapeHtml(data.metadata.title)}"></div>
+          <div><label>Version</label><input type="text" data-m="version" value="${escapeHtml(data.metadata.version)}"></div>
+          <div><label>Dernière mise à jour (auto)</label><input type="text" data-meta-date value="${escapeHtml(data.metadata.updatedAt)}" readonly title="Actualisée automatiquement"></div>
+        </div>
+      </div>`;
+    metaCard.querySelectorAll('input[data-m]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        data.metadata[inp.dataset.m] = inp.value;
+        onDataChanged(false);
+      });
+    });
+    elScroll.appendChild(metaCard);
+
+    // Parcours
+    data.levels.forEach((level, li) => {
+      if (!matchesFilter(level)) return;
+      const lKey = `L:${li}`;
+      const isOpen = filterText ? true : openKeys.has(lKey);
+
+      const lCard = document.createElement('div');
+      lCard.className = 'card level-card' + (isOpen ? '' : ' collapsed');
+      lCard.dataset.key = lKey;
+
+      const lHead = document.createElement('div');
+      lHead.className = 'card-head';
+      lHead.innerHTML = `
+        <span class="chev">▶</span>
+        <span class="badge level" title="ID auto">${escapeHtml(level.id)}</span>
+        <span class="card-title">${escapeHtml(level.label || '(Sans titre)')}</span>
+        <span class="badge">${level.themes.length} th.</span>`;
+      const lActs = makeMoveDupDel(data.levels, li,
+        () => {
+          const clone = deepClone(level);
+          clone.id = genLevelId(data);
+          clone.label += ' (copie)';
+          data.levels.splice(li + 1, 0, clone);
+          deduplicateIds(data);
+          openKeys.add(`L:${li + 1}`);
+          onDataChanged(true);
+        },
+        async () => {
+          const ok = await uiConfirm('Supprimer le parcours', `Supprimer "${level.label || level.id}" et tout son contenu ?`, 'Supprimer', 'danger');
+          if (!ok) return;
+          data.levels.splice(li, 1);
+          onDataChanged(true);
+        }
+      );
+      lHead.appendChild(lActs);
+      lHead.addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        toggleKey(lKey, lCard);
+      });
+
+      const lBody = document.createElement('div');
+      lBody.className = 'card-body';
+
+      const lLabelWrap = document.createElement('div');
+      lLabelWrap.innerHTML = `<label>Intitulé du parcours</label><input type="text" value="${escapeHtml(level.label)}">`;
+      lLabelWrap.querySelector('input').addEventListener('input', e => {
+        level.label = e.target.value;
+        lHead.querySelector('.card-title').textContent = level.label || '(Sans titre)';
+        onDataChanged(false);
+      });
+
+      const lDescWrap = document.createElement('div');
+      lDescWrap.innerHTML = `<label>Description</label><textarea>${escapeHtml(level.description)}</textarea>`;
+      lDescWrap.querySelector('textarea').addEventListener('input', e => {
+        level.description = e.target.value;
+        onDataChanged(false);
+      });
+
+      lBody.append(lLabelWrap, lDescWrap);
+
+      level.themes.forEach((theme, ti) => {
+        if (!matchesFilter(theme)) return;
+        const tKey = `T:${li}:${ti}`;
+        const tOpen = filterText ? true : openKeys.has(tKey);
+
+        const tCard = document.createElement('div');
+        tCard.className = 'card theme-card' + (tOpen ? '' : ' collapsed');
+        tCard.dataset.key = tKey;
+
+        const tHead = document.createElement('div');
+        tHead.className = 'card-head';
+        tHead.innerHTML = `
+          <span class="chev">▶</span>
+          <span class="badge theme" title="ID auto">${escapeHtml(theme.id)}</span>
+          <span class="card-title">${escapeHtml(theme.label || '(Thème sans titre)')}</span>
+          <span class="badge">${theme.questions.length} q.</span>`;
+        const tActs = makeMoveDupDel(level.themes, ti,
+          () => {
+            const clone = deepClone(theme);
+            clone.id = genThemeId(data, li);
+            clone.label += ' (copie)';
+            level.themes.splice(ti + 1, 0, clone);
+            deduplicateIds(data);
+            openKeys.add(`T:${li}:${ti + 1}`);
+            onDataChanged(true);
+          },
+          async () => {
+            const ok = await uiConfirm('Supprimer le thème', `Supprimer "${theme.label || theme.id}" et ses questions ?`, 'Supprimer', 'danger');
+            if (!ok) return;
+            level.themes.splice(ti, 1);
+            onDataChanged(true);
+          }
+        );
+        tHead.appendChild(tActs);
+        tHead.addEventListener('click', e => {
+          if (e.target.closest('button')) return;
+          toggleKey(tKey, tCard);
+        });
+
+        const tBody = document.createElement('div');
+        tBody.className = 'card-body';
+
+        const tGrid = document.createElement('div');
+        tGrid.className = 'grid g2';
+        const tLabelDiv = document.createElement('div');
+        tLabelDiv.innerHTML = `<label>Nom du thème</label><input type="text" value="${escapeHtml(theme.label)}">`;
+        tLabelDiv.querySelector('input').addEventListener('input', e => {
+          theme.label = e.target.value;
+          tHead.querySelector('.card-title').textContent = theme.label || '(Thème sans titre)';
+          onDataChanged(false);
+        });
+
+        const tIconDiv = document.createElement('div');
+        tIconDiv.innerHTML = `<label>Icône (choisir, glisser-déposer ou chemin)</label>`;
+        tIconDiv.appendChild(buildMediaInput(theme.icon, 'images/icon.svg', val => {
+          theme.icon = val;
+          onDataChanged(false);
+        }));
+
+        tGrid.append(tLabelDiv, tIconDiv);
+        tBody.appendChild(tGrid);
+
+        // Description facultative du thème
+        const tDescWrap = document.createElement('div');
+        const initDesc = String(theme.description ?? '');
+        const initLen = initDesc.trim().length;
+        tDescWrap.innerHTML = `
+          <label>Description (facultative) <span data-desc-count style="color:${initLen > 140 ? 'var(--warn)' : 'var(--muted)'}">— ${initLen} car. (60 à 120 recommandés)</span></label>
+          <textarea placeholder="1 à 2 phrases courtes affichées sur la carte du thème..." style="min-height:44px">${escapeHtml(initDesc)}</textarea>`;
+        tDescWrap.querySelector('textarea').addEventListener('input', e => {
+          const val = e.target.value;
+          const len = val.trim().length;
+          theme.description = len > 0 ? val : null;
+          const cnt = tDescWrap.querySelector('[data-desc-count]');
+          if (cnt) {
+            cnt.textContent = `— ${len} car. (60 à 120 recommandés)`;
+            cnt.style.color = len > 140 ? 'var(--warn)' : 'var(--muted)';
+          }
+          onDataChanged(false);
+        });
+        tBody.appendChild(tDescWrap);
+
+        theme.questions.forEach((q, qi) => {
+          if (!matchesFilter(q)) return;
+          tBody.appendChild(buildQuestionCard(q, theme.questions, li, ti, qi));
+        });
+
+        const btnAddQ = document.createElement('button');
+        btnAddQ.type = 'button';
+        btnAddQ.className = 'sm';
+        btnAddQ.textContent = '+ Ajouter une question';
+        btnAddQ.onclick = () => {
+          theme.questions.push({
+            id: genQuestionId(data, li),
+            type: 'single_choice',
+            pictogram: '',
+            text: '',
+            image: null,
+            imageAlt: null,
+            hint: null,
+            hintImage: null,
+            hintImageAlt: null,
+            options: [{ id: 'a', text: '' }, { id: 'b', text: '' }],
+            correctOptionIds: ['a'],
+            explanation: ''
+          });
+          openKeys.add(`Q:${li}:${ti}:${theme.questions.length - 1}`);
+          onDataChanged(true);
+        };
+        tBody.appendChild(btnAddQ);
+
+        tCard.append(tHead, tBody);
+        lBody.appendChild(tCard);
+      });
+
+      const btnAddT = document.createElement('button');
+      btnAddT.type = 'button';
+      btnAddT.className = 'sm';
+      btnAddT.textContent = '+ Ajouter un thème';
+      btnAddT.onclick = () => {
+        level.themes.push({ id: genThemeId(data, li), label: 'Nouveau thème', description: null, icon: '', questions: [] });
+        openKeys.add(`T:${li}:${level.themes.length - 1}`);
+        onDataChanged(true);
+      };
+      lBody.appendChild(btnAddT);
+
+      lCard.append(lHead, lBody);
+      elScroll.appendChild(lCard);
+    });
+
+    elScroll.scrollTop = prevScroll;
+    updateStats();
+  }
+
+  function buildQuestionCard(q, list, li, ti, qi) {
+    const qKey = `Q:${li}:${ti}:${qi}`;
+    const qOpen = filterText ? true : openKeys.has(qKey);
+    const typeLabels = {
+      single_choice: 'Choix unique',
+      multiple_choice: 'Choix multiple',
+      matching: 'Association',
+      ordering: 'Ordre',
+      categorize: 'Catégories',
+      fill_in_blanks: 'Texte à trous'
+    };
+    const blockingErrs = validateQuestionBlocking(q);
+    const picMeta = PICTOGRAMS[q.pictogram] || PICTOGRAMS[''];
+    const hasHint = Boolean(q.hint || q.hintImage);
+
+    const card = document.createElement('div');
+    card.className = 'card q-card' + (qOpen ? '' : ' collapsed') + (blockingErrs.length ? ' has-error' : '');
+    card.dataset.key = qKey;
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    head.innerHTML = `
+      <span class="chev">▶</span>
+      <span class="badge" title="ID auto">${escapeHtml(q.id)}</span>
+      <span class="badge qtype">${typeLabels[q.type]}</span>
+      <span class="badge err" data-q-err-badge style="${blockingErrs.length ? '' : 'display:none'}">⚠ Invalide</span>
+      <span class="badge" data-q-pic style="${q.pictogram ? '' : 'display:none'}" title="Pictogramme : ${escapeHtml(picMeta.label)}">${picMeta.icon}</span>
+      <span class="badge" data-q-hint-badge style="${hasHint ? 'color:var(--warn);border-color:rgba(210,153,34,.45)' : 'display:none'}" title="Contient un indice">💡</span>
+      <span class="card-title">${escapeHtml(q.text || '(Question vide)')}</span>`;
+
+    const acts = makeMoveDupDel(list, qi,
+      () => {
+        const clone = deepClone(q);
+        clone.id = genQuestionId(data, li);
+        list.splice(qi + 1, 0, clone);
+        openKeys.add(`Q:${li}:${ti}:${qi + 1}`);
+        onDataChanged(true);
+      },
+      async () => {
+        const ok = await uiConfirm('Supprimer la question', `Supprimer la question ${q.id} ?`, 'Supprimer', 'danger');
+        if (!ok) return;
+        list.splice(qi, 1);
+        onDataChanged(true);
+      }
+    );
+    head.appendChild(acts);
+    head.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      toggleKey(qKey, card);
+    });
+
+    const refreshValidityHeader = () => {
+      const hasErr = validateQuestionBlocking(q).length > 0;
+      card.classList.toggle('has-error', hasErr);
+      const b = head.querySelector('[data-q-err-badge]');
+      if (b) b.style.display = hasErr ? '' : 'none';
+    };
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'grid g-qtop';
+    topRow.innerHTML = `
+      <div>
+        <label>Type de question</label>
+        <select data-q-type>
+          <option value="single_choice"${q.type === 'single_choice' ? ' selected' : ''}>Choix unique</option>
+          <option value="multiple_choice"${q.type === 'multiple_choice' ? ' selected' : ''}>Choix multiple</option>
+          <option value="matching"${q.type === 'matching' ? ' selected' : ''}>Association (matching)</option>
+          <option value="ordering"${q.type === 'ordering' ? ' selected' : ''}>Remettre dans l'ordre (ordering)</option>
+          <option value="categorize"${q.type === 'categorize' ? ' selected' : ''}>Placer en catégories (categorize)</option>
+          <option value="fill_in_blanks"${q.type === 'fill_in_blanks' ? ' selected' : ''}>Texte à trous (fill_in_blanks)</option>
+        </select>
+      </div>
+      <div>
+        <label>Pictogramme (facultatif)</label>
+        <select data-q-pic-select>
+          <option value=""${!q.pictogram ? ' selected' : ''}>Aucun</option>
+          <option value="oeil"${q.pictogram === 'oeil' ? ' selected' : ''}>👁️ Œil</option>
+          <option value="cerveau"${q.pictogram === 'cerveau' ? ' selected' : ''}>🧠 Cerveau</option>
+        </select>
+      </div>
+      <div>
+        <label>Intitulé de la question</label>
+        <input type="text" value="${escapeHtml(q.text)}">
+      </div>`;
+
+    topRow.querySelector('[data-q-type]').addEventListener('change', e => changeQuestionType(q, e.target.value));
+    topRow.querySelector('[data-q-pic-select]').addEventListener('change', e => {
+      q.pictogram = e.target.value;
+      const badge = head.querySelector('[data-q-pic]');
+      const meta = PICTOGRAMS[q.pictogram] || PICTOGRAMS[''];
+      badge.textContent = meta.icon;
+      badge.title = `Pictogramme : ${meta.label}`;
+      badge.style.display = q.pictogram ? '' : 'none';
+      onDataChanged(false);
+    });
+    topRow.querySelector('input').addEventListener('input', e => {
+      q.text = e.target.value;
+      head.querySelector('.card-title').textContent = q.text || '(Question vide)';
+      onDataChanged(false);
+    });
+
+    const imgRow = document.createElement('div');
+    imgRow.className = 'grid g2';
+    const imgDiv = document.createElement('div');
+    imgDiv.innerHTML = `<label>Image (facultative)</label>`;
+    imgDiv.appendChild(buildMediaInput(q.image, 'images/schema.svg', val => {
+      q.image = val || null;
+      onDataChanged(false);
+    }));
+    const altDiv = document.createElement('div');
+    altDiv.innerHTML = `<label>Texte alternatif (imageAlt)</label><input type="text" value="${escapeHtml(q.imageAlt || '')}" placeholder="Description de l'image">`;
+    altDiv.querySelector('input').addEventListener('input', e => {
+      q.imageAlt = e.target.value.trim() ? e.target.value : null;
+      onDataChanged(false);
+    });
+    imgRow.append(imgDiv, altDiv);
+
+    // Bloc Indice facultatif
+    const refreshHintBadge = () => {
+      const b = head.querySelector('[data-q-hint-badge]');
+      if (b) b.style.display = (q.hint || q.hintImage) ? '' : 'none';
+    };
+
+    const hintBox = document.createElement('div');
+    hintBox.className = 'hint-editor-box';
+    const hintTextDiv = document.createElement('div');
+    hintTextDiv.innerHTML = `<label style="color:var(--warn)">💡 Indice — Texte (hint, facultatif)</label><textarea placeholder="Texte de l'indice affiché à la demande..." style="min-height:42px">${escapeHtml(q.hint || '')}</textarea>`;
+    hintTextDiv.querySelector('textarea').addEventListener('input', e => {
+      q.hint = e.target.value.trim() ? e.target.value : null;
+      refreshHintBadge();
+      onDataChanged(false);
+    });
+
+    const hintImgRow = document.createElement('div');
+    hintImgRow.className = 'grid g2';
+    const hintImgDiv = document.createElement('div');
+    hintImgDiv.innerHTML = `<label>Image d'indice (hintImage, facultative)</label>`;
+    hintImgDiv.appendChild(buildMediaInput(q.hintImage, 'images/indice.svg', val => {
+      q.hintImage = val || null;
+      refreshHintBadge();
+      onDataChanged(false);
+    }));
+    const hintAltDiv = document.createElement('div');
+    hintAltDiv.innerHTML = `<label>Texte alternatif de l'indice (hintImageAlt)</label><input type="text" value="${escapeHtml(q.hintImageAlt || '')}" placeholder="Description de l'image d'indice">`;
+    hintAltDiv.querySelector('input').addEventListener('input', e => {
+      q.hintImageAlt = e.target.value.trim() ? e.target.value : null;
+      onDataChanged(false);
+    });
+    hintImgRow.append(hintImgDiv, hintAltDiv);
+    hintBox.append(hintTextDiv, hintImgRow);
+
+    // Éditeur spécifique au type de question
+    const spec = q.type === 'matching'
+      ? buildMatchingEditor(q)
+      : q.type === 'ordering'
+        ? buildOrderingEditor(q, refreshValidityHeader)
+        : q.type === 'categorize'
+          ? buildCategorizeEditor(q, refreshValidityHeader)
+          : q.type === 'fill_in_blanks'
+            ? buildFillInBlanksEditor(q, refreshValidityHeader)
+            : buildChoiceEditor(q);
+
+    const expDiv = document.createElement('div');
+    expDiv.innerHTML = `<label>Explication pédagogique</label><textarea>${escapeHtml(q.explanation)}</textarea>`;
+    expDiv.querySelector('textarea').addEventListener('input', e => {
+      q.explanation = e.target.value;
+      onDataChanged(false);
+    });
+
+    body.append(topRow, imgRow, spec, hintBox, expDiv);
+    card.append(head, body);
+    return card;
+  }
+
+  function changeQuestionType(q, newType) {
+    if (q.type === newType) return;
+    if (newType === 'matching') {
+      delete q.options; delete q.correctOptionIds;
+      delete q.orderItems; delete q.correctOrderIds;
+      delete q.categories; delete q.categoryItems; delete q.correctCategories;
+      delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+      q.leftItems = [{ id: 'l_1', text: '' }, { id: 'l_2', text: '' }];
+      q.rightItems = [{ id: 'r_2', text: '' }, { id: 'r_1', text: '' }];
+      q.correctPairs = { l_1: 'r_1', l_2: 'r_2' };
+    } else if (newType === 'ordering') {
+      delete q.options; delete q.correctOptionIds;
+      delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+      delete q.categories; delete q.categoryItems; delete q.correctCategories;
+      delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+      q.orderItems = [{ id: 'o_1', text: '' }, { id: 'o_2', text: '' }];
+      q.correctOrderIds = ['o_1', 'o_2'];
+    } else if (newType === 'categorize') {
+      delete q.options; delete q.correctOptionIds;
+      delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+      delete q.orderItems; delete q.correctOrderIds;
+      delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+      q.categories = [{ id: 'cat_1', text: '' }, { id: 'cat_2', text: '' }];
+      q.categoryItems = [{ id: 'item_1', text: '' }, { id: 'item_2', text: '' }];
+      q.correctCategories = { item_1: 'cat_1', item_2: 'cat_2' };
+    } else if (newType === 'fill_in_blanks') {
+      delete q.options; delete q.correctOptionIds;
+      delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+      delete q.orderItems; delete q.correctOrderIds;
+      delete q.categories; delete q.categoryItems; delete q.correctCategories;
+      q.blankText = 'Complétez le premier {{b1}} et le second {{b2}}.';
+      q.blankWords = [{ id: 'w_1', text: '' }, { id: 'w_2', text: '' }];
+      q.correctBlanks = { b1: 'w_1', b2: 'w_2' };
+    } else {
+      if (['matching', 'ordering', 'categorize', 'fill_in_blanks'].includes(q.type)) {
+        delete q.leftItems; delete q.rightItems; delete q.correctPairs;
+        delete q.orderItems; delete q.correctOrderIds;
+        delete q.categories; delete q.categoryItems; delete q.correctCategories;
+        delete q.blankText; delete q.blankWords; delete q.correctBlanks;
+        q.options = [{ id: 'a', text: '' }, { id: 'b', text: '' }];
+        q.correctOptionIds = ['a'];
+      } else if (newType === 'single_choice' && q.correctOptionIds.length > 1) {
+        q.correctOptionIds = [q.correctOptionIds[0]];
+      }
+    }
+    q.type = newType;
+    onDataChanged(true);
+  }
+
+  function buildChoiceEditor(q) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    box.innerHTML = `<label>Options (cocher la/les bonne(s) réponse(s))</label>`;
+
+    q.options.forEach((opt, oi) => {
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+
+      const chk = document.createElement('input');
+      chk.type = q.type === 'single_choice' ? 'radio' : 'checkbox';
+      chk.name = 'correct_' + q.id;
+      chk.checked = q.correctOptionIds.includes(opt.id);
+      chk.addEventListener('change', () => {
+        if (q.type === 'single_choice') q.correctOptionIds = [opt.id];
+        else {
+          if (chk.checked) { if (!q.correctOptionIds.includes(opt.id)) q.correctOptionIds.push(opt.id); }
+          else q.correctOptionIds = q.correctOptionIds.filter(x => x !== opt.id);
+        }
+        onDataChanged(false);
+      });
+
+      const idIn = document.createElement('input');
+      idIn.type = 'text';
+      idIn.className = 'opt-id';
+      idIn.value = opt.id;
+      idIn.addEventListener('input', () => {
+        const oldId = opt.id, newId = idIn.value.trim() || oldId;
+        opt.id = newId;
+        q.correctOptionIds = q.correctOptionIds.map(x => x === oldId ? newId : x);
+        onDataChanged(false);
+      });
+
+      const txtIn = document.createElement('input');
+      txtIn.type = 'text';
+      txtIn.value = opt.text;
+      txtIn.placeholder = 'Texte de l\'option';
+      txtIn.addEventListener('input', () => { opt.text = txtIn.value; onDataChanged(false); });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'sm danger icon-btn';
+      del.textContent = '✕';
+      del.onclick = () => {
+        q.correctOptionIds = q.correctOptionIds.filter(x => x !== opt.id);
+        q.options.splice(oi, 1);
+        onDataChanged(true);
+      };
+
+      row.append(chk, idIn, txtIn, del);
+      box.appendChild(row);
+    });
+
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'sm';
+    add.style.alignSelf = 'flex-start';
+    add.textContent = '+ Option';
+    add.onclick = () => {
+      const nextChar = String.fromCharCode(97 + q.options.length);
+      let id = nextChar, n = 1;
+      while (q.options.some(o => o.id === id)) id = `opt_${n++}`;
+      q.options.push({ id, text: '' });
+      onDataChanged(true);
+    };
+    box.appendChild(add);
+    return box;
+  }
+
+  function buildMatchingEditor(q) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+
+    const top = document.createElement('div');
+    top.className = 'row';
+    const aligned = hasDirectAlignment(q);
+    top.innerHTML = `<label style="margin:0;flex:1">Paires à relier (droite mélangée automatiquement dans le JSON)</label>
+      <span class="pill ${aligned ? 'warn' : 'ok'}">${aligned ? 'Alignement détecté' : 'Ordre mélangé ✓'}</span>`;
+    const btnShuffle = document.createElement('button');
+    btnShuffle.type = 'button';
+    btnShuffle.className = 'sm';
+    btnShuffle.textContent = '🔀 Mélanger JSON';
+    btnShuffle.onclick = () => { derangeRightItems(q); onDataChanged(true); };
+    top.appendChild(btnShuffle);
+    box.appendChild(top);
+
+    const pairedRightIds = new Set();
+    q.leftItems.forEach((left, li) => {
+      let rId = q.correctPairs[left.id];
+      let right = q.rightItems.find(r => r.id === rId);
+      if (!right) {
+        rId = `r_${li + 1}`;
+        while (q.rightItems.some(r => r.id === rId)) rId += '_x';
+        right = { id: rId, text: '' };
+        q.rightItems.push(right);
+        q.correctPairs[left.id] = right.id;
+      }
+      pairedRightIds.add(right.id);
+
+      const row = document.createElement('div');
+      row.className = 'pair-row';
+
+      const lIdIn = document.createElement('input');
+      lIdIn.type = 'text'; lIdIn.value = left.id; lIdIn.style.fontFamily = 'var(--mono)';
+      lIdIn.addEventListener('input', () => {
+        const old = left.id, nw = lIdIn.value.trim() || old;
+        if (nw !== old) {
+          left.id = nw;
+          q.correctPairs[nw] = q.correctPairs[old];
+          delete q.correctPairs[old];
+        }
+        onDataChanged(false);
+      });
+
+      const lTxt = document.createElement('input');
+      lTxt.type = 'text'; lTxt.value = left.text; lTxt.placeholder = 'Élément gauche';
+      lTxt.addEventListener('input', () => { left.text = lTxt.value; onDataChanged(false); });
+
+      const arrow = document.createElement('span');
+      arrow.className = 'pair-arrow'; arrow.textContent = '↔';
+
+      const rIdIn = document.createElement('input');
+      rIdIn.type = 'text'; rIdIn.value = right.id; rIdIn.style.fontFamily = 'var(--mono)';
+      rIdIn.addEventListener('input', () => {
+        const old = right.id, nw = rIdIn.value.trim() || old;
+        if (nw !== old) {
+          right.id = nw;
+          Object.keys(q.correctPairs).forEach(k => { if (q.correctPairs[k] === old) q.correctPairs[k] = nw; });
+        }
+        onDataChanged(false);
+      });
+
+      const rTxt = document.createElement('input');
+      rTxt.type = 'text'; rTxt.value = right.text; rTxt.placeholder = 'Réponse associée';
+      rTxt.addEventListener('input', () => { right.text = rTxt.value; onDataChanged(false); });
+
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'sm danger icon-btn'; del.textContent = '✕';
+      del.onclick = () => {
+        delete q.correctPairs[left.id];
+        q.leftItems.splice(li, 1);
+        q.rightItems = q.rightItems.filter(r => r.id !== right.id);
+        derangeRightItems(q);
+        onDataChanged(true);
+      };
+
+      row.append(lIdIn, lTxt, arrow, rIdIn, rTxt, del);
+      box.appendChild(row);
+    });
+
+    const distractors = q.rightItems.filter(r => !pairedRightIds.has(r.id));
+    if (distractors.length) {
+      const dBox = document.createElement('div');
+      dBox.className = 'distractor-box';
+      dBox.innerHTML = `<label style="color:var(--warn)">Éléments droits non appariés (distracteurs)</label>`;
+      distractors.forEach(d => {
+        const r = document.createElement('div');
+        r.className = 'row';
+        const i1 = document.createElement('input'); i1.type = 'text'; i1.value = d.id; i1.style.width = '90px';
+        const i2 = document.createElement('input'); i2.type = 'text'; i2.value = d.text;
+        i1.addEventListener('input', () => { d.id = i1.value.trim() || d.id; onDataChanged(false); });
+        i2.addEventListener('input', () => { d.text = i2.value; onDataChanged(false); });
+        const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'sm danger icon-btn'; rm.textContent = '✕';
+        rm.onclick = () => { q.rightItems = q.rightItems.filter(x => x !== d); onDataChanged(true); };
+        r.append(i1, i2, rm);
+        dBox.appendChild(r);
+      });
+      box.appendChild(dBox);
+    }
+
+    const add = document.createElement('button');
+    add.type = 'button'; add.className = 'sm'; add.style.alignSelf = 'flex-start'; add.textContent = '+ Ajouter une paire';
+    add.onclick = () => {
+      let n = q.leftItems.length + 1;
+      while (q.leftItems.some(l => l.id === `l_${n}`) || q.rightItems.some(r => r.id === `r_${n}`)) n++;
+      q.leftItems.push({ id: `l_${n}`, text: '' });
+      q.rightItems.push({ id: `r_${n}`, text: '' });
+      q.correctPairs[`l_${n}`] = `r_${n}`;
+      derangeRightItems(q);
+      onDataChanged(true);
+    };
+    box.appendChild(add);
+    return box;
+  }
+
+  function buildOrderingEditor(q, onValidityChange) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+
+    const top = document.createElement('div');
+    top.className = 'row';
+    top.innerHTML = `<label style="margin:0;flex:1">Éléments dans le bon ordre (rang 1 au dernier — mélangés automatiquement à l'affichage)</label>
+      <span class="pill"></span>`;
+    box.appendChild(top);
+
+    const errBanner = document.createElement('div');
+    errBanner.className = 'order-err-box';
+    const syncErrBanner = () => {
+      const errs = validateOrderingQuestion(q);
+      const pill = top.querySelector('.pill');
+      if (pill) {
+        pill.className = 'pill ' + (errs.length ? 'err' : 'ok');
+        pill.textContent = errs.length ? 'Invalide ⚠' : `Valide (${q.orderItems.length}) ✓`;
+      }
+      if (!errs.length) {
+        errBanner.style.display = 'none';
+        errBanner.innerHTML = '';
+      } else {
+        errBanner.style.display = 'flex';
+        errBanner.innerHTML = `<span>⚠️ ${escapeHtml(errs.join(' '))}</span>`;
+        const bSync = document.createElement('button');
+        bSync.type = 'button';
+        bSync.className = 'sm';
+        bSync.textContent = 'Resynchroniser correctOrderIds';
+        bSync.onclick = () => { q.correctOrderIds = q.orderItems.map(it => it.id); onDataChanged(true); };
+        errBanner.appendChild(bSync);
+      }
+      if (onValidityChange) onValidityChange();
+    };
+    box.appendChild(errBanner);
+    syncErrBanner();
+
+    q.orderItems.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'order-row';
+
+      const rank = document.createElement('span');
+      rank.className = 'order-rank';
+      rank.textContent = String(idx + 1);
+
+      const idIn = document.createElement('input');
+      idIn.type = 'text'; idIn.value = item.id; idIn.placeholder = 'o_1'; idIn.style.fontFamily = 'var(--mono)';
+      idIn.addEventListener('input', () => {
+        item.id = idIn.value.trim();
+        q.correctOrderIds = q.orderItems.map(it => it.id);
+        syncErrBanner();
+        onDataChanged(false);
+      });
+
+      const txtIn = document.createElement('input');
+      txtIn.type = 'text'; txtIn.value = item.text; txtIn.placeholder = `Élément au rang ${idx + 1}`;
+      txtIn.addEventListener('input', () => {
+        item.text = txtIn.value;
+        syncErrBanner();
+        onDataChanged(false);
+      });
+
+      const ctrls = document.createElement('div');
+      ctrls.className = 'row';
+      const bUp = document.createElement('button'); bUp.type = 'button'; bUp.className = 'sm icon-btn'; bUp.textContent = '↑'; bUp.disabled = idx === 0;
+      bUp.onclick = () => { [q.orderItems[idx - 1], q.orderItems[idx]] = [q.orderItems[idx], q.orderItems[idx - 1]]; q.correctOrderIds = q.orderItems.map(it => it.id); onDataChanged(true); };
+      const bDn = document.createElement('button'); bDn.type = 'button'; bDn.className = 'sm icon-btn'; bDn.textContent = '↓'; bDn.disabled = idx === q.orderItems.length - 1;
+      bDn.onclick = () => { [q.orderItems[idx + 1], q.orderItems[idx]] = [q.orderItems[idx], q.orderItems[idx + 1]]; q.correctOrderIds = q.orderItems.map(it => it.id); onDataChanged(true); };
+      const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'sm danger icon-btn'; bDel.textContent = '✕';
+      bDel.onclick = () => { q.orderItems.splice(idx, 1); q.correctOrderIds = q.orderItems.map(it => it.id); onDataChanged(true); };
+      ctrls.append(bUp, bDn, bDel);
+
+      row.append(rank, idIn, txtIn, ctrls);
+      box.appendChild(row);
+    });
+
+    const add = document.createElement('button');
+    add.type = 'button'; add.className = 'sm'; add.style.alignSelf = 'flex-start'; add.textContent = '+ Ajouter un élément';
+    add.onclick = () => {
+      let n = q.orderItems.length + 1;
+      while (q.orderItems.some(it => it.id === `o_${n}`)) n++;
+      q.orderItems.push({ id: `o_${n}`, text: '' });
+      q.correctOrderIds = q.orderItems.map(it => it.id);
+      onDataChanged(true);
+    };
+    box.appendChild(add);
+    return box;
+  }
+
+  function buildCategorizeEditor(q, onValidityChange) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    const top = document.createElement('div');
+    top.className = 'row';
+    top.innerHTML = `<label style="margin:0;flex:1">Catégories et éléments à classer (éléments mélangés automatiquement)</label>
+      <span class="pill"></span>`;
+    box.appendChild(top);
+
+    const errBanner = document.createElement('div');
+    errBanner.className = 'order-err-box';
+    const syncErrBanner = () => {
+      const errs = validateCategorizeQuestion(q);
+      const pill = top.querySelector('.pill');
+      if (pill) {
+        pill.className = 'pill ' + (errs.length ? 'err' : 'ok');
+        pill.textContent = errs.length ? 'Invalide ⚠' : `Valide (${q.categories.length} cat. · ${q.categoryItems.length} él.) ✓`;
+      }
+      if (!errs.length) { errBanner.style.display = 'none'; errBanner.innerHTML = ''; }
+      else { errBanner.style.display = 'flex'; errBanner.innerHTML = `<span>⚠️ ${escapeHtml(errs.join(' '))}</span>`; }
+      if (onValidityChange) onValidityChange();
+    };
+    box.appendChild(errBanner);
+    syncErrBanner();
+
+    const itemSelects = [];
+    const refreshCategorySelectOptions = () => {
+      itemSelects.forEach(({ sel, item }) => {
+        const curVal = q.correctCategories[item.id] || '';
+        sel.innerHTML = `<option value="">— Choisir une catégorie —</option>` +
+          q.categories.map(c => `<option value="${escapeHtml(c.id)}"${c.id === curVal ? ' selected' : ''}>${escapeHtml(c.text || c.id || '(sans nom)')}</option>`).join('');
+      });
+    };
+
+    const catSec = document.createElement('div');
+    catSec.className = 'cat-section';
+    catSec.innerHTML = `<label style="margin:0">Catégories (min. 2 — ordre conservé : 2 colonnes si 2, empilées dès 3)</label>`;
+
+    q.categories.forEach((cat, ci) => {
+      const row = document.createElement('div');
+      row.className = 'cat-row';
+
+      const rank = document.createElement('span');
+      rank.className = 'order-rank';
+      rank.textContent = String(ci + 1);
+
+      const idIn = document.createElement('input');
+      idIn.type = 'text'; idIn.value = cat.id; idIn.placeholder = 'cat_1'; idIn.style.fontFamily = 'var(--mono)';
+      idIn.addEventListener('input', () => {
+        const oldId = cat.id, newId = idIn.value.trim();
+        cat.id = newId;
+        if (oldId && newId !== oldId) {
+          Object.keys(q.correctCategories).forEach(k => { if (q.correctCategories[k] === oldId) q.correctCategories[k] = newId; });
+        }
+        refreshCategorySelectOptions();
+        syncErrBanner();
+        onDataChanged(false);
+      });
+
+      const txtIn = document.createElement('input');
+      txtIn.type = 'text'; txtIn.value = cat.text; txtIn.placeholder = `Nom de la catégorie ${ci + 1}`;
+      txtIn.addEventListener('input', () => {
+        cat.text = txtIn.value;
+        refreshCategorySelectOptions();
+        syncErrBanner();
+        onDataChanged(false);
+      });
+
+      const ctrls = document.createElement('div');
+      ctrls.className = 'row';
+      const bUp = document.createElement('button'); bUp.type = 'button'; bUp.className = 'sm icon-btn'; bUp.textContent = '↑'; bUp.disabled = ci === 0;
+      bUp.onclick = () => { [q.categories[ci - 1], q.categories[ci]] = [q.categories[ci], q.categories[ci - 1]]; onDataChanged(true); };
+      const bDn = document.createElement('button'); bDn.type = 'button'; bDn.className = 'sm icon-btn'; bDn.textContent = '↓'; bDn.disabled = ci === q.categories.length - 1;
+      bDn.onclick = () => { [q.categories[ci + 1], q.categories[ci]] = [q.categories[ci], q.categories[ci + 1]]; onDataChanged(true); };
+      const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'sm danger icon-btn'; bDel.textContent = '✕';
+      bDel.onclick = () => {
+        const removedId = cat.id;
+        q.categories.splice(ci, 1);
+        Object.keys(q.correctCategories).forEach(k => { if (q.correctCategories[k] === removedId) delete q.correctCategories[k]; });
+        onDataChanged(true);
+      };
+      ctrls.append(bUp, bDn, bDel);
+
+      row.append(rank, idIn, txtIn, ctrls);
+      catSec.appendChild(row);
+    });
+
+    const btnAddCat = document.createElement('button');
+    btnAddCat.type = 'button'; btnAddCat.className = 'sm'; btnAddCat.style.alignSelf = 'flex-start'; btnAddCat.textContent = '+ Ajouter une catégorie';
+    btnAddCat.onclick = () => {
+      let n = q.categories.length + 1;
+      while (q.categories.some(c => c.id === `cat_${n}`)) n++;
+      q.categories.push({ id: `cat_${n}`, text: '' });
+      onDataChanged(true);
+    };
+    catSec.appendChild(btnAddCat);
+    box.appendChild(catSec);
+
+    const itemSec = document.createElement('div');
+    itemSec.className = 'cat-section';
+    itemSec.innerHTML = `<label style="margin:0">Éléments à classer (min. 2 — associer chacun à sa catégorie attendue)</label>`;
+
+    q.categoryItems.forEach((item, ii) => {
+      const row = document.createElement('div');
+      row.className = 'cat-item-row';
+
+      const idIn = document.createElement('input');
+      idIn.type = 'text'; idIn.value = item.id; idIn.placeholder = 'item_1'; idIn.style.fontFamily = 'var(--mono)';
+      idIn.addEventListener('input', () => {
+        const oldId = item.id, newId = idIn.value.trim();
+        item.id = newId;
+        if (oldId !== newId) {
+          const prevCat = q.correctCategories[oldId];
+          delete q.correctCategories[oldId];
+          if (newId && prevCat) q.correctCategories[newId] = prevCat;
+        }
+        syncErrBanner();
+        onDataChanged(false);
+      });
+
+      const txtIn = document.createElement('input');
+      txtIn.type = 'text'; txtIn.value = item.text; txtIn.placeholder = `Élément ${ii + 1}`;
+      txtIn.addEventListener('input', () => { item.text = txtIn.value; syncErrBanner(); onDataChanged(false); });
+
+      const sel = document.createElement('select');
+      sel.addEventListener('change', () => {
+        if (sel.value) q.correctCategories[item.id] = sel.value;
+        else delete q.correctCategories[item.id];
+        syncErrBanner();
+        onDataChanged(false);
+      });
+      itemSelects.push({ sel, item });
+
+      const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'sm danger icon-btn'; bDel.textContent = '✕';
+      bDel.onclick = () => { delete q.correctCategories[item.id]; q.categoryItems.splice(ii, 1); onDataChanged(true); };
+
+      row.append(idIn, txtIn, sel, bDel);
+      itemSec.appendChild(row);
+    });
+
+    refreshCategorySelectOptions();
+
+    const btnAddItem = document.createElement('button');
+    btnAddItem.type = 'button'; btnAddItem.className = 'sm'; btnAddItem.style.alignSelf = 'flex-start'; btnAddItem.textContent = '+ Ajouter un élément';
+    btnAddItem.onclick = () => {
+      let n = q.categoryItems.length + 1;
+      while (q.categoryItems.some(it => it.id === `item_${n}`)) n++;
+      const newId = `item_${n}`;
+      q.categoryItems.push({ id: newId, text: '' });
+      if (q.categories[0] && q.categories[0].id) q.correctCategories[newId] = q.categories[0].id;
+      onDataChanged(true);
+    };
+    itemSec.appendChild(btnAddItem);
+    box.appendChild(itemSec);
+    return box;
+  }
+
+  function buildFillInBlanksEditor(q, onValidityChange) {
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    const top = document.createElement('div');
+    top.className = 'row';
+    top.innerHTML = `<label style="margin:0;flex:1">Texte à trous (marqueurs <code>{{id}}</code> — sauts de ligne = paragraphes)</label>
+      <span class="pill"></span>`;
+    box.appendChild(top);
+
+    const errBanner = document.createElement('div');
+    errBanner.className = 'order-err-box';
+    box.appendChild(errBanner);
+
+    const mappingSec = document.createElement('div');
+    mappingSec.className = 'cat-section';
+    const wordsSec = document.createElement('div');
+    wordsSec.className = 'cat-section';
+
+    const wordRoleEls = [];
+    const refreshWordBadges = () => {
+      const parsed = parseBlankText(q.blankText);
+      const validSet = new Set(parsed.uniqueBlankIds);
+      const wordToBlanks = new Map();
+      Object.entries(q.correctBlanks || {}).forEach(([bId, wId]) => {
+        if (!validSet.has(bId) || !wId) return;
+        if (!wordToBlanks.has(wId)) wordToBlanks.set(wId, []);
+        wordToBlanks.get(wId).push(bId);
+      });
+      wordRoleEls.forEach(({ badge, word }) => {
+        const linked = wordToBlanks.get(word.id) || [];
+        if (linked.length > 1) {
+          badge.className = 'badge err';
+          badge.style.color = '';
+          badge.textContent = `⚠ ×${linked.length} trous`;
+        } else if (linked.length === 1) {
+          badge.className = 'badge qtype';
+          badge.style.color = '';
+          badge.textContent = `→ {{${linked[0]}}}`;
+        } else {
+          badge.className = 'badge';
+          badge.style.color = 'var(--warn)';
+          badge.textContent = 'Intrus';
+        }
+      });
+    };
+
+    const syncStatusAndMapping = () => {
+      const parsed = parseBlankText(q.blankText);
+      const errs = validateFillInBlanksQuestion(q);
+      const intrCount = Math.max(0, q.blankWords.length - parsed.uniqueBlankIds.length);
+      const pill = top.querySelector('.pill');
+      if (pill) {
+        pill.className = 'pill ' + (errs.length ? 'err' : 'ok');
+        pill.textContent = errs.length
+          ? 'Invalide ⚠'
+          : `Valide (${parsed.uniqueBlankIds.length} trou${parsed.uniqueBlankIds.length > 1 ? 's' : ''}${intrCount ? ` · ${intrCount} intrus` : ''}) ✓`;
+      }
+      if (!errs.length) { errBanner.style.display = 'none'; errBanner.innerHTML = ''; }
+      else { errBanner.style.display = 'flex'; errBanner.innerHTML = `<span>⚠️ ${escapeHtml(errs.join(' '))}</span>`; }
+      if (onValidityChange) onValidityChange();
+
+      mappingSec.innerHTML = '';
+      const mapHead = document.createElement('div');
+      mapHead.className = 'row';
+      mapHead.innerHTML = `<label style="margin:0;flex:1">Association des trous détectés (${parsed.uniqueBlankIds.length})</label>`;
+      const orphanKeys = Object.keys(q.correctBlanks || {}).filter(k => !parsed.uniqueBlankIds.includes(k));
+      if (orphanKeys.length) {
+        const bClean = document.createElement('button');
+        bClean.type = 'button'; bClean.className = 'sm warn-btn';
+        bClean.textContent = `Nettoyer ${orphanKeys.length} trou(s) obsolète(s)`;
+        bClean.onclick = () => { orphanKeys.forEach(k => delete q.correctBlanks[k]); onDataChanged(true); };
+        mapHead.appendChild(bClean);
+      }
+      mappingSec.appendChild(mapHead);
+
+      if (!parsed.uniqueBlankIds.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px;color:var(--muted)';
+        empty.textContent = 'Aucun marqueur {{id}} détecté dans blankText.';
+        mappingSec.appendChild(empty);
+      } else {
+        parsed.uniqueBlankIds.forEach(bId => {
+          const row = document.createElement('div');
+          row.className = 'blank-map-row';
+
+          const badge = document.createElement('span');
+          badge.className = 'badge level';
+          badge.style.textAlign = 'center';
+          badge.textContent = `{{${bId}}}`;
+
+          const sel = document.createElement('select');
+          const curWId = q.correctBlanks[bId] || '';
+          sel.innerHTML = `<option value="">— Choisir le mot attendu —</option>` +
+            q.blankWords.map(w => `<option value="${escapeHtml(w.id)}"${w.id === curWId ? ' selected' : ''}>${escapeHtml(w.text || '(vide)')} [${escapeHtml(w.id || '?')}]</option>`).join('');
+          sel.addEventListener('change', () => {
+            if (sel.value) q.correctBlanks[bId] = sel.value;
+            else delete q.correctBlanks[bId];
+            refreshWordBadges();
+            syncStatusAndMapping();
+            onDataChanged(false);
+          });
+
+          row.append(badge, sel);
+          mappingSec.appendChild(row);
+        });
+      }
+    };
+
+    const textSec = document.createElement('div');
+    textSec.className = 'cat-section';
+    const textHead = document.createElement('div');
+    textHead.className = 'row';
+    textHead.innerHTML = `<label style="margin:0;flex:1">Texte avec marqueurs (blankText)</label>`;
+    const btnInsert = document.createElement('button');
+    btnInsert.type = 'button'; btnInsert.className = 'sm'; btnInsert.textContent = '+ Insérer un trou {{b…}}';
+    textHead.appendChild(btnInsert);
+
+    const ta = document.createElement('textarea');
+    ta.style.minHeight = '80px';
+    ta.value = q.blankText || '';
+    ta.placeholder = 'Ex : La chaleur transforme l\'eau en {{b1}} sous pression...';
+    ta.addEventListener('input', () => {
+      q.blankText = ta.value;
+      refreshWordBadges();
+      syncStatusAndMapping();
+      onDataChanged(false);
+    });
+
+    btnInsert.onclick = () => {
+      const parsed = parseBlankText(q.blankText);
+      let n = 1;
+      while (parsed.uniqueBlankIds.includes(`b${n}`)) n++;
+      const newBId = `b${n}`;
+      let wn = n;
+      while (q.blankWords.some(w => w.id === `w_${wn}`)) wn++;
+      const newWId = `w_${wn}`;
+
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      q.blankText = ta.value.slice(0, start) + `{{${newBId}}}` + ta.value.slice(end);
+      q.blankWords.push({ id: newWId, text: '' });
+      q.correctBlanks[newBId] = newWId;
+      onDataChanged(true);
+    };
+
+    textSec.append(textHead, ta);
+    box.append(textSec, mappingSec);
+
+    wordsSec.innerHTML = `<label style="margin:0">Étiquettes proposées (blankWords — les mots non associés deviennent des intrus)</label>`;
+    q.blankWords.forEach((word, wi) => {
+      const row = document.createElement('div');
+      row.className = 'blank-word-row';
+
+      const idIn = document.createElement('input');
+      idIn.type = 'text'; idIn.value = word.id; idIn.placeholder = 'w_mot'; idIn.style.fontFamily = 'var(--mono)';
+      idIn.addEventListener('input', () => {
+        const oldId = word.id, newId = idIn.value.trim();
+        word.id = newId;
+        if (oldId && newId !== oldId) {
+          Object.keys(q.correctBlanks).forEach(bId => { if (q.correctBlanks[bId] === oldId) q.correctBlanks[bId] = newId; });
+        }
+        refreshWordBadges();
+        syncStatusAndMapping();
+        onDataChanged(false);
+      });
+
+      const txtIn = document.createElement('input');
+      txtIn.type = 'text'; txtIn.value = word.text; txtIn.placeholder = `Mot / étiquette ${wi + 1}`;
+      txtIn.addEventListener('input', () => { word.text = txtIn.value; syncStatusAndMapping(); onDataChanged(false); });
+
+      const roleBadge = document.createElement('span');
+      roleBadge.className = 'badge';
+      roleBadge.style.textAlign = 'center';
+      wordRoleEls.push({ badge: roleBadge, word });
+
+      const bDel = document.createElement('button');
+      bDel.type = 'button'; bDel.className = 'sm danger icon-btn'; bDel.textContent = '✕';
+      bDel.onclick = () => {
+        const removedId = word.id;
+        q.blankWords.splice(wi, 1);
+        Object.keys(q.correctBlanks).forEach(bId => { if (q.correctBlanks[bId] === removedId) delete q.correctBlanks[bId]; });
+        onDataChanged(true);
+      };
+
+      row.append(idIn, txtIn, roleBadge, bDel);
+      wordsSec.appendChild(row);
+    });
+
+    const btnAddWord = document.createElement('button');
+    btnAddWord.type = 'button'; btnAddWord.className = 'sm'; btnAddWord.style.alignSelf = 'flex-start'; btnAddWord.textContent = '+ Ajouter un mot (ou intrus)';
+    btnAddWord.onclick = () => {
+      let n = q.blankWords.length + 1;
+      while (q.blankWords.some(w => w.id === `w_${n}`)) n++;
+      q.blankWords.push({ id: `w_${n}`, text: '' });
+      onDataChanged(true);
+    };
+    wordsSec.appendChild(btnAddWord);
+    box.appendChild(wordsSec);
+
+    refreshWordBadges();
+    syncStatusAndMapping();
+    return box;
+  }
+
+  /* ========================================================================
+     MODE SIMULATION (6 TYPES COMPLETS)
+     ======================================================================== */
+  const PAIR_COLORS = ['#2f81f7', '#a371f7', '#2ea043', '#d29922', '#ec6547', '#39c5cf', '#db61a2'];
+  const sim = {
+    view: 'levels', levelIdx: 0, themeIdx: 0, qIdx: 0,
+    answered: false, hintShown: false,
+    selectedOpts: new Set(),
+    activeLeftId: null, userPairs: {},
+    userOrder: [], dragOrderIdx: null,
+    catShuffledIds: [], activeCatItemId: null, userCategories: {}, dragCatItemId: null,
+    blankShuffledIds: [], activeBlankId: null, activeBlankWordId: null, userBlanks: {}, dragBlankWordId: null,
+    score: 0, results: [], themeScores: {}
+  };
+
+  function startSimulation() {
+    if (!data || !data.levels || !data.levels.length) {
+      toast('Aucun parcours à simuler');
+      return;
+    }
+    sim.view = 'levels';
+    sim.levelIdx = 0; sim.themeIdx = 0; sim.qIdx = 0;
+    sim.themeScores = {};
+    $('simOverlay').classList.add('open');
+    renderSim();
+  }
+
+  function closeSimulation() { $('simOverlay').classList.remove('open'); }
+
+  function startSimTheme(ti) {
+    sim.themeIdx = ti; sim.qIdx = 0; sim.score = 0; sim.results = [];
+    sim.view = 'question';
+    resetSimQuestionState();
+    renderSim();
+  }
+
+  function resetSimQuestionState() {
+    sim.answered = false; sim.hintShown = false;
+    sim.selectedOpts = new Set();
+    sim.activeLeftId = null; sim.userPairs = {};
+    sim.userOrder = []; sim.dragOrderIdx = null;
+    sim.catShuffledIds = []; sim.activeCatItemId = null; sim.userCategories = {}; sim.dragCatItemId = null;
+    sim.blankShuffledIds = []; sim.activeBlankId = null; sim.activeBlankWordId = null; sim.userBlanks = {}; sim.dragBlankWordId = null;
+
+    const lvl = data && data.levels ? data.levels[sim.levelIdx] : null;
+    const thm = lvl && lvl.themes ? lvl.themes[sim.themeIdx] : null;
+    const q = thm && thm.questions ? thm.questions[sim.qIdx] : null;
+    if (!q) return;
+
+    if (q.type === 'ordering') {
+      const base = (q.correctOrderIds && q.correctOrderIds.length === (q.orderItems || []).length)
+        ? q.correctOrderIds : (q.orderItems || []).map(it => it.id);
+      sim.userOrder = shuffleOrderingIds(base);
+    } else if (q.type === 'categorize') {
+      sim.catShuffledIds = shuffleArray((q.categoryItems || []).map(it => it.id));
+    } else if (q.type === 'fill_in_blanks') {
+      const parsed = parseBlankText(q.blankText);
+      const sol = parsed.uniqueBlankIds.map(bId => (q.correctBlanks || {})[bId]).filter(Boolean);
+      const allIds = (q.blankWords || []).map(w => w.id);
+      let sh = shuffleArray(allIds);
+      if (sol.length >= 2 && allIds.length >= 2) {
+        const startsLikeSol = arr => sol.every((id, i) => arr[i] === id);
+        for (let a = 0; a < 30 && startsLikeSol(sh); a++) sh = shuffleArray(allIds);
+        if (startsLikeSol(sh)) [sh[0], sh[1]] = [sh[1], sh[0]];
+      }
+      sim.blankShuffledIds = sh;
+    }
+  }
+
+  function isBlankSlotCorrect(q, bId, placedWordId) {
+    if (!placedWordId) return false;
+    const expectedId = (q.correctBlanks || {})[bId];
+    if (!expectedId) return false;
+    if (placedWordId === expectedId) return true;
+    const byId = new Map((q.blankWords || []).map(w => [w.id, w]));
+    const p = byId.get(placedWordId), e = byId.get(expectedId);
+    return Boolean(p && e && p.text.trim() !== '' && p.text.trim() === e.text.trim());
+  }
+
+  function renderSim() {
+    const stage = $('simStage'), crumb = $('simCrumb');
+    stage.innerHTML = '';
+
+    if (sim.view === 'levels') {
+      crumb.innerHTML = `<span>${escapeHtml(data.metadata.title || 'Quiz')}</span> <span>›</span> <span>Parcours</span>`;
+      stage.innerHTML = `<div class="sim-hero"><h1>${escapeHtml(data.metadata.title || 'Quiz')}</h1><p>Choisissez un parcours</p></div>`;
+      const list = document.createElement('div');
+      list.className = 'sim-levels-list';
+      data.levels.forEach((lvl, li) => {
+        const qTot = (lvl.themes || []).reduce((acc, t) => acc + (t.questions || []).length, 0);
+        const card = document.createElement('button');
+        card.type = 'button'; card.className = 'sim-card';
+        card.innerHTML = `
+          <div class="row" style="justify-content:space-between">
+            <span class="badge level">${escapeHtml(lvl.id)}</span>
+            <span class="badge">${(lvl.themes || []).length} thème(s)</span>
+          </div>
+          <div class="sim-card-title">${escapeHtml(lvl.label || '(Sans titre)')}</div>
+          <div class="sim-card-desc">${escapeHtml(lvl.description || 'Aucune description.')}</div>
+          <div class="sim-card-foot"><span>${qTot} question(s)</span><span style="color:var(--accent);font-weight:600">Explorer →</span></div>`;
+        card.onclick = () => { sim.levelIdx = li; sim.view = 'themes'; renderSim(); };
+        list.appendChild(card);
+      });
+      stage.appendChild(list);
+      return;
+    }
+
+    const level = data.levels[sim.levelIdx];
+    if (!level) { sim.view = 'levels'; renderSim(); return; }
+
+    if (sim.view === 'themes') {
+      crumb.innerHTML = `<span>${escapeHtml(level.label || level.id)}</span> <span>›</span> <span>Thèmes</span>`;
+      const topRow = document.createElement('div');
+      topRow.className = 'row';
+      const backBtn = document.createElement('button');
+      backBtn.className = 'sm'; backBtn.textContent = '← Changer de parcours';
+      backBtn.onclick = () => { sim.view = 'levels'; renderSim(); };
+      topRow.appendChild(backBtn);
+      stage.appendChild(topRow);
+
+      const hero = document.createElement('div');
+      hero.className = 'sim-hero';
+      hero.innerHTML = `<h1>${escapeHtml(level.label || level.id)}</h1><p>${escapeHtml(level.description || 'Sélectionnez un thème')}</p>`;
+      stage.appendChild(hero);
+
+      const grid = document.createElement('div');
+      grid.className = 'sim-grid';
+      (level.themes || []).forEach((thm, ti) => {
+        const prev = sim.themeScores[`${sim.levelIdx}:${ti}`];
+        const qCount = (thm.questions || []).length;
+        const card = document.createElement('button');
+        card.type = 'button'; card.className = 'sim-card'; card.disabled = qCount === 0;
+        const iconHtml = thm.icon
+          ? `<div class="sim-theme-icon"><img src="${escapeHtml(getImageSrc(thm.icon))}" alt="" onerror="this.style.display='none';this.parentNode.textContent='⚠'"></div>`
+          : `<div class="sim-theme-icon" style="font-size:24px">📘</div>`;
+        const descStr = String(thm.description ?? '').trim();
+        card.innerHTML = `
+          <div class="row" style="align-items:flex-start;gap:12px;flex:1">
+            ${iconHtml}
+            <div style="flex:1;min-width:0">
+              <div class="sim-card-title">${escapeHtml(thm.label || thm.id)}</div>
+              ${descStr ? `<div class="sim-card-desc" style="margin-top:4px">${escapeHtml(descStr)}</div>` : ''}
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                <span class="badge">${qCount} question(s)</span>
+                ${prev ? `<span class="pill ok">✓ ${prev.score}/${prev.total}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="sim-card-foot"><span>${qCount ? 'Prêt à tester' : 'Aucune question'}</span>${qCount ? '<span style="color:var(--accent);font-weight:600">Lancer →</span>' : ''}</div>`;
+        card.onclick = () => startSimTheme(ti);
+        grid.appendChild(card);
+      });
+      stage.appendChild(grid);
+      return;
+    }
+
+    const theme = level.themes[sim.themeIdx];
+    if (!theme) { sim.view = 'themes'; renderSim(); return; }
+
+    if (sim.view === 'question') {
+      const total = theme.questions.length;
+      const q = theme.questions[sim.qIdx];
+      crumb.innerHTML = `<span>${escapeHtml(level.label || level.id)}</span> <span>›</span> <span>${escapeHtml(theme.label || theme.id)}</span> <span>›</span> <span>Question ${sim.qIdx + 1}/${total}</span>`;
+
+      const topBar = document.createElement('div');
+      topBar.className = 'row';
+      const backBtn = document.createElement('button');
+      backBtn.className = 'sm'; backBtn.textContent = '← Thèmes';
+      backBtn.onclick = () => { sim.view = 'themes'; renderSim(); };
+      const scorePill = document.createElement('span');
+      scorePill.className = 'pill ok'; scorePill.style.marginLeft = 'auto';
+      scorePill.textContent = `Score : ${sim.score} / ${sim.results.length}`;
+      topBar.append(backBtn, scorePill);
+      stage.appendChild(topBar);
+
+      const pct = Math.round(((sim.qIdx + (sim.answered ? 1 : 0)) / total) * 100);
+      const prog = document.createElement('div');
+      prog.className = 'sim-progress-wrap';
+      prog.innerHTML = `<span style="font-size:12px;color:var(--muted);font-weight:600">Question ${sim.qIdx + 1} / ${total}</span>
+        <div class="sim-progress-bar"><div class="sim-progress-fill" style="width:${pct}%"></div></div>
+        <span class="badge">${escapeHtml(q.id)}</span>`;
+      stage.appendChild(prog);
+
+      const box = document.createElement('div');
+      box.className = 'sim-q-box';
+
+      if (q.pictogram && PICTOGRAMS[q.pictogram]) {
+        const pic = document.createElement('div');
+        pic.innerHTML = `<span class="pill" style="font-size:12px">${PICTOGRAMS[q.pictogram].icon} ${escapeHtml(PICTOGRAMS[q.pictogram].label)}</span>`;
+        box.appendChild(pic);
+      }
+
+      const h2 = document.createElement('h2');
+      h2.className = 'sim-q-text';
+      h2.textContent = q.text || '(Question sans énoncé)';
+      box.appendChild(h2);
+
+      const hints = {
+        single_choice: 'Sélectionnez une seule réponse.',
+        multiple_choice: 'Plusieurs réponses peuvent être correctes.',
+        matching: 'Cliquez sur un élément à gauche puis sur sa correspondance à droite.',
+        ordering: 'Classez les éléments du 1er au dernier rang (glissez-déposez ou ↑ / ↓).',
+        categorize: 'Placez tous les éléments dans leur catégorie (clic ou glisser-déposer).',
+        fill_in_blanks: 'Complétez chaque trou en cliquant sur une étiquette puis sur un trou.'
+      };
+      const hintEl = document.createElement('div');
+      hintEl.className = 'sim-q-hint';
+      hintEl.textContent = hints[q.type] || '';
+      box.appendChild(hintEl);
+
+      if (q.image) {
+        const iw = document.createElement('div');
+        iw.className = 'sim-q-img-wrap';
+        const im = document.createElement('img');
+        im.src = getImageSrc(q.image);
+        im.alt = q.imageAlt || '';
+        im.onclick = () => openLightbox(q.image);
+        im.onerror = () => { iw.innerHTML = `<div class="sim-q-img-err">⚠️ Image introuvable : ${escapeHtml(q.image)}</div>`; };
+        iw.appendChild(im);
+        box.appendChild(iw);
+      }
+
+      if (q.hint || q.hintImage) {
+        const hw = document.createElement('div');
+        hw.className = 'sim-hint-wrap';
+        const bh = document.createElement('button');
+        bh.type = 'button'; bh.className = 'sm warn-btn';
+        bh.textContent = sim.hintShown ? '💡 Masquer l\'indice' : '💡 Afficher l\'indice';
+        bh.onclick = () => { sim.hintShown = !sim.hintShown; renderSim(); };
+        hw.appendChild(bh);
+
+        if (sim.hintShown) {
+          const hb = document.createElement('div');
+          hb.className = 'sim-hint-box';
+          if (q.hint) hb.innerHTML += `<div><strong>💡 Indice :</strong> ${escapeHtml(q.hint)}</div>`;
+          if (q.hintImage) {
+            const hiw = document.createElement('div');
+            hiw.className = 'sim-q-img-wrap';
+            const him = document.createElement('img');
+            him.src = getImageSrc(q.hintImage);
+            him.alt = q.hintImageAlt || '';
+            him.onclick = () => openLightbox(q.hintImage);
+            him.onerror = () => { hiw.innerHTML = `<div class="sim-q-img-err">⚠️ Image d'indice introuvable : ${escapeHtml(q.hintImage)}</div>`; };
+            hiw.appendChild(him);
+            hb.appendChild(hiw);
+          }
+          hw.appendChild(hb);
+        }
+        box.appendChild(hw);
+      }
+
+      if (q.type === 'matching') box.appendChild(renderSimMatching(q));
+      else if (q.type === 'ordering') box.appendChild(renderSimOrdering(q));
+      else if (q.type === 'categorize') box.appendChild(renderSimCategorize(q));
+      else if (q.type === 'fill_in_blanks') box.appendChild(renderSimFillInBlanks(q));
+      else box.appendChild(renderSimChoices(q));
+
+      if (sim.answered) {
+        const last = sim.results[sim.results.length - 1];
+        const fb = document.createElement('div');
+        fb.className = 'sim-feedback ' + (last && last.ok ? 'ok' : 'err');
+        fb.innerHTML = `<div class="sim-feedback-title">${last && last.ok ? '✓ Bonne réponse !' : '✕ Réponse incorrecte'}</div>
+          <div>${escapeHtml(q.explanation || 'Aucune explication renseignée.')}</div>`;
+        box.appendChild(fb);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'sim-actions';
+      if (!sim.answered) {
+        const bp = q.type === 'fill_in_blanks' ? parseBlankText(q.blankText) : null;
+        const canVal = q.type === 'matching'
+          ? (q.leftItems.length > 0 && q.leftItems.every(l => Boolean(sim.userPairs[l.id])))
+          : q.type === 'ordering'
+            ? sim.userOrder.length >= 2
+            : q.type === 'categorize'
+              ? ((q.categoryItems || []).length >= 2 && (q.categoryItems || []).every(it => Boolean(sim.userCategories[it.id])))
+              : q.type === 'fill_in_blanks'
+                ? (bp.uniqueBlankIds.length > 0 && bp.uniqueBlankIds.every(bId => Boolean(sim.userBlanks[bId])))
+                : sim.selectedOpts.size > 0;
+
+        actions.appendChild(document.createElement('span'));
+        const bv = document.createElement('button');
+        bv.className = 'primary'; bv.textContent = 'Valider ma réponse'; bv.disabled = !canVal;
+        bv.onclick = () => validateSimQuestion(q);
+        actions.appendChild(bv);
+      } else {
+        actions.appendChild(document.createElement('span'));
+        const bn = document.createElement('button');
+        bn.className = 'ok';
+        bn.textContent = sim.qIdx < total - 1 ? 'Question suivante →' : 'Voir le résultat →';
+        bn.onclick = () => {
+          if (sim.qIdx < total - 1) { sim.qIdx++; resetSimQuestionState(); renderSim(); }
+          else { sim.themeScores[`${sim.levelIdx}:${sim.themeIdx}`] = { score: sim.score, total }; sim.view = 'summary'; renderSim(); }
+        };
+        actions.appendChild(bn);
+      }
+      box.appendChild(actions);
+      stage.appendChild(box);
+      return;
+    }
+
+    // Bilan de fin de thème
+    const total = theme.questions.length;
+    const pct = total ? Math.round((sim.score / total) * 100) : 0;
+    crumb.innerHTML = `<span>${escapeHtml(level.label || level.id)}</span> <span>›</span> <span>${escapeHtml(theme.label || theme.id)}</span> <span>›</span> <span>Résultat</span>`;
+    const box = document.createElement('div');
+    box.className = 'sim-score-box';
+    box.innerHTML = `<span class="badge theme">${escapeHtml(theme.label || theme.id)}</span>
+      <div class="sim-score-big" style="color:${pct >= 70 ? 'var(--ok)' : pct >= 40 ? 'var(--warn)' : 'var(--err)'}">${sim.score} / ${total}</div>
+      <div style="font-size:15px;color:var(--muted)">Score : <strong>${pct} %</strong></div>`;
+
+    const list = document.createElement('div');
+    list.className = 'sim-summary-list';
+    sim.results.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'sim-summary-row';
+      row.innerHTML = `<span class="pill ${r.ok ? 'ok' : 'err'}">${r.ok ? '✓' : '✕'}</span>
+        <span class="badge">${escapeHtml(r.q.id)}</span><span style="flex:1">${escapeHtml(r.q.text || '(Question vide)')}</span>`;
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+
+    const act = document.createElement('div');
+    act.className = 'row'; act.style.cssText = 'margin-top:12px;gap:10px;flex-wrap:wrap;justify-content:center';
+    const b1 = document.createElement('button'); b1.textContent = '↺ Recommencer'; b1.onclick = () => startSimTheme(sim.themeIdx);
+    const b2 = document.createElement('button'); b2.className = 'primary'; b2.textContent = '← Autre thème'; b2.onclick = () => { sim.view = 'themes'; renderSim(); };
+    const b3 = document.createElement('button'); b3.textContent = 'Changer de parcours'; b3.onclick = () => { sim.view = 'levels'; renderSim(); };
+    act.append(b1, b2, b3);
+    box.appendChild(act);
+    stage.appendChild(box);
+  }
+
+  function renderSimChoices(q) {
+    const wrap = document.createElement('div');
+    wrap.className = 'sim-options';
+    const isMulti = q.type === 'multiple_choice';
+    (q.options || []).forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSel = sim.selectedOpts.has(opt.id);
+      const isCorr = (q.correctOptionIds || []).includes(opt.id);
+      let cls = 'sim-opt' + (isMulti ? ' multi' : '');
+      if (!sim.answered) { if (isSel) cls += ' selected'; }
+      else {
+        if (isSel && isCorr) cls += ' correct';
+        else if (isSel && !isCorr) cls += ' wrong';
+        else if (!isSel && isCorr) cls += ' missed';
+      }
+      btn.className = cls; btn.disabled = sim.answered;
+      const mark = !sim.answered ? (isSel ? '✓' : '') : (isCorr ? '✓' : isSel ? '✕' : '');
+      btn.innerHTML = `<span class="sim-opt-mark">${mark}</span><span style="flex:1">${escapeHtml(opt.text || '(Option vide)')}</span>`;
+      btn.onclick = () => {
+        if (isMulti) { if (sim.selectedOpts.has(opt.id)) sim.selectedOpts.delete(opt.id); else sim.selectedOpts.add(opt.id); }
+        else sim.selectedOpts = new Set([opt.id]);
+        renderSim();
+      };
+      wrap.appendChild(btn);
+    });
+    return wrap;
+  }
+
+  function renderSimMatching(q) {
+    const leftItems = q.leftItems || [], rightItems = q.rightItems || [], corr = q.correctPairs || {};
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+    const pLeft = new Map(), pRight = new Map();
+    let num = 0;
+    leftItems.forEach(l => { const r = sim.userPairs[l.id]; if (r) { num++; pLeft.set(l.id, num); pRight.set(r, num); } });
+
+    const grid = document.createElement('div'); grid.className = 'sim-match-grid';
+    const cL = document.createElement('div'); cL.className = 'sim-match-col'; cL.innerHTML = '<div class="sim-match-col-title">À associer</div>';
+    leftItems.forEach(l => {
+      const btn = document.createElement('button'); btn.type = 'button';
+      const n = pLeft.get(l.id);
+      let cls = 'sim-match-item';
+      if (!sim.answered && sim.activeLeftId === l.id) cls += ' active-left';
+      if (sim.answered) cls += (sim.userPairs[l.id] === corr[l.id]) ? ' correct' : ' wrong';
+      btn.className = cls; btn.disabled = sim.answered;
+      btn.innerHTML = `<span style="flex:1">${escapeHtml(l.text || l.id)}</span>${n ? `<span class="sim-pair-tag" style="background:${PAIR_COLORS[(n - 1) % PAIR_COLORS.length]}">${n}</span>` : ''}`;
+      btn.onclick = () => { sim.activeLeftId = (sim.activeLeftId === l.id) ? null : l.id; renderSim(); };
+      cL.appendChild(btn);
+    });
+
+    const cR = document.createElement('div'); cR.className = 'sim-match-col'; cR.innerHTML = '<div class="sim-match-col-title">Correspondances</div>';
+    rightItems.forEach(r => {
+      const btn = document.createElement('button'); btn.type = 'button';
+      const n = pRight.get(r.id);
+      const linked = Object.keys(sim.userPairs).find(k => sim.userPairs[k] === r.id);
+      let cls = 'sim-match-item';
+      if (sim.answered && linked) cls += (corr[linked] === r.id) ? ' correct' : ' wrong';
+      btn.className = cls; btn.disabled = sim.answered;
+      btn.innerHTML = `<span style="flex:1">${escapeHtml(r.text || r.id)}</span>${n ? `<span class="sim-pair-tag" style="background:${PAIR_COLORS[(n - 1) % PAIR_COLORS.length]}">${n}</span>` : ''}`;
+      btn.onclick = () => {
+        if (sim.activeLeftId) {
+          Object.keys(sim.userPairs).forEach(k => { if (sim.userPairs[k] === r.id) delete sim.userPairs[k]; });
+          sim.userPairs[sim.activeLeftId] = r.id;
+          sim.activeLeftId = null;
+          renderSim();
+        } else if (linked) {
+          delete sim.userPairs[linked];
+          renderSim();
+        }
+      };
+      cR.appendChild(btn);
+    });
+    grid.append(cL, cR);
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function renderSimOrdering(q) {
+    const items = q.orderItems || [], byId = new Map(items.map(it => [it.id, it]));
+    const expected = (q.correctOrderIds && q.correctOrderIds.length) ? q.correctOrderIds : items.map(it => it.id);
+    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+    const list = document.createElement('div'); list.className = 'sim-order-list';
+
+    sim.userOrder.forEach((id, idx) => {
+      const it = byId.get(id);
+      const row = document.createElement('div');
+      row.className = 'sim-order-item' + (!sim.answered ? ' draggable' : (id === expected[idx] ? ' correct' : ' wrong'));
+      row.innerHTML = `<span class="sim-order-rank">${idx + 1}</span><span style="flex:1">${escapeHtml(it ? (it.text || it.id) : id)}</span>`;
+      if (!sim.answered) {
+        row.draggable = true;
+        row.addEventListener('dragstart', e => { sim.dragOrderIdx = idx; e.dataTransfer.effectAllowed = 'move'; });
+        row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('drag-over'); });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', e => {
+          e.preventDefault(); row.classList.remove('drag-over');
+          if (sim.dragOrderIdx === null || sim.dragOrderIdx === idx) return;
+          const [moved] = sim.userOrder.splice(sim.dragOrderIdx, 1);
+          sim.userOrder.splice(idx, 0, moved);
+          sim.dragOrderIdx = null;
+          renderSim();
+        });
+        const ctrls = document.createElement('div'); ctrls.className = 'sim-order-ctrls';
+        const bU = document.createElement('button'); bU.type = 'button'; bU.className = 'sm icon-btn'; bU.textContent = '↑'; bU.disabled = idx === 0;
+        bU.onclick = () => { [sim.userOrder[idx - 1], sim.userOrder[idx]] = [sim.userOrder[idx], sim.userOrder[idx - 1]]; renderSim(); };
+        const bD = document.createElement('button'); bD.type = 'button'; bD.className = 'sm icon-btn'; bD.textContent = '↓'; bD.disabled = idx === sim.userOrder.length - 1;
+        bD.onclick = () => { [sim.userOrder[idx + 1], sim.userOrder[idx]] = [sim.userOrder[idx], sim.userOrder[idx + 1]]; renderSim(); };
+        ctrls.append(bU, bD);
+        row.appendChild(ctrls);
+      }
+      list.appendChild(row);
+    });
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  function renderSimCategorize(q) {
+    const cats = q.categories || [], items = q.categoryItems || [], expected = q.correctCategories || {};
+    const byId = new Map(items.map(it => [it.id, it]));
+    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+    const assign = (itemId, catId) => { sim.userCategories[itemId] = catId; sim.activeCatItemId = null; sim.dragCatItemId = null; renderSim(); };
+    const unassign = itemId => { delete sim.userCategories[itemId]; if (sim.activeCatItemId === itemId) sim.activeCatItemId = null; renderSim(); };
+
+    const unassigned = sim.catShuffledIds.filter(id => !sim.userCategories[id]);
+    const pool = document.createElement('div'); pool.className = 'sim-cat-pool';
+    if (!unassigned.length) {
+      pool.innerHTML = '<span style="color:var(--ok);font-size:12.5px">✓ Tous les éléments sont classés.</span>';
+    } else {
+      unassigned.forEach(id => {
+        const it = byId.get(id); if (!it) return;
+        const chip = document.createElement('button'); chip.type = 'button';
+        chip.className = 'sim-cat-chip' + (sim.activeCatItemId === id ? ' active-item' : '');
+        chip.disabled = sim.answered; chip.textContent = it.text || it.id;
+        if (!sim.answered) {
+          chip.draggable = true;
+          chip.addEventListener('dragstart', e => { sim.dragCatItemId = id; e.dataTransfer.effectAllowed = 'move'; });
+          chip.onclick = () => { sim.activeCatItemId = (sim.activeCatItemId === id) ? null : id; renderSim(); };
+        }
+        pool.appendChild(chip);
+      });
+    }
+    wrap.appendChild(pool);
+
+    const zones = document.createElement('div');
+    zones.className = 'sim-cat-zones' + (cats.length === 2 ? ' cols-2' : '');
+    cats.forEach(cat => {
+      const assigned = sim.catShuffledIds.filter(id => sim.userCategories[id] === cat.id);
+      const z = document.createElement('div');
+      z.className = 'sim-cat-zone' + (!sim.answered && sim.activeCatItemId ? ' can-drop' : '');
+      z.innerHTML = `<div class="sim-cat-zone-head"><span class="sim-cat-zone-title">${escapeHtml(cat.text || cat.id)}</span><span class="badge">${assigned.length}</span></div>`;
+      const ib = document.createElement('div'); ib.className = 'sim-cat-zone-items';
+      assigned.forEach(id => {
+        const it = byId.get(id); if (!it) return;
+        const chip = document.createElement('button'); chip.type = 'button';
+        chip.className = 'sim-cat-chip' + (sim.answered ? (expected[id] === cat.id ? ' correct' : ' wrong') : '');
+        chip.textContent = it.text || it.id;
+        if (!sim.answered) { chip.title = 'Cliquer pour retirer'; chip.onclick = e => { e.stopPropagation(); unassign(id); }; }
+        ib.appendChild(chip);
+      });
+      if (!sim.answered) {
+        z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag-over'); });
+        z.addEventListener('dragleave', () => z.classList.remove('drag-over'));
+        z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drag-over'); if (sim.dragCatItemId) assign(sim.dragCatItemId, cat.id); });
+        z.onclick = () => { if (sim.activeCatItemId) assign(sim.activeCatItemId, cat.id); };
+      }
+      z.appendChild(ib);
+      zones.appendChild(z);
+    });
+    wrap.appendChild(zones);
+    return wrap;
+  }
+
+  function renderSimFillInBlanks(q) {
+    const parsed = parseBlankText(q.blankText);
+    const words = q.blankWords || [], byId = new Map(words.map(w => [w.id, w]));
+    const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+
+    if (words.length > parsed.uniqueBlankIds.length) {
+      const ib = document.createElement('div'); ib.className = 'sim-intruder-badge'; ib.textContent = '⚠️ Attention aux intrus';
+      wrap.appendChild(ib);
+    }
+
+    const place = (bId, wId) => {
+      Object.keys(sim.userBlanks).forEach(k => { if (sim.userBlanks[k] === wId) delete sim.userBlanks[k]; });
+      sim.userBlanks[bId] = wId; sim.activeBlankWordId = null; sim.activeBlankId = null;
+      renderSim();
+    };
+
+    const textBox = document.createElement('div'); textBox.className = 'sim-blank-text';
+    const tokenRe = /([^\s]*?)\{\{\s*([A-Za-z0-9_-]+)\s*\}\}([^\s]*)/g;
+    String(q.blankText || '').split(/\r?\n/).forEach(line => {
+      const p = document.createElement('p'); p.className = 'sim-blank-para';
+      let last = 0, m;
+      tokenRe.lastIndex = 0;
+      while ((m = tokenRe.exec(line)) !== null) {
+        if (m.index > last) p.appendChild(document.createTextNode(line.slice(last, m.index)));
+        const grp = document.createElement('span'); grp.className = 'sim-blank-nowrap';
+        if (m[1]) grp.appendChild(document.createTextNode(m[1]));
+        const bId = m[2], wId = sim.userBlanks[bId] || '', w = wId ? byId.get(wId) : null;
+        const slot = document.createElement('button'); slot.type = 'button';
+        let cls = 'sim-blank-slot' + (w ? ' filled' : '');
+        if (!sim.answered && sim.activeBlankId === bId) cls += ' active-slot';
+        if (sim.answered) cls += isBlankSlotCorrect(q, bId, wId) ? ' correct' : ' wrong';
+        slot.className = cls; slot.disabled = sim.answered; slot.textContent = w ? w.text : '______';
+        if (!sim.answered) {
+          slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+          slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+          slot.addEventListener('drop', e => { e.preventDefault(); slot.classList.remove('drag-over'); if (sim.dragBlankWordId) place(bId, sim.dragBlankWordId); });
+          slot.onclick = () => {
+            if (sim.activeBlankWordId) place(bId, sim.activeBlankWordId);
+            else if (wId) { delete sim.userBlanks[bId]; sim.activeBlankId = bId; renderSim(); }
+            else { sim.activeBlankId = (sim.activeBlankId === bId) ? null : bId; renderSim(); }
+          };
+        }
+        grp.appendChild(slot);
+        if (m[3]) grp.appendChild(document.createTextNode(m[3]));
+        p.appendChild(grp);
+        last = m.index + m[0].length;
+      }
+      if (last < line.length) p.appendChild(document.createTextNode(line.slice(last)));
+      textBox.appendChild(p);
+    });
+    wrap.appendChild(textBox);
+
+    const used = new Set(Object.values(sim.userBlanks));
+    const avail = sim.blankShuffledIds.filter(id => !used.has(id));
+    const pool = document.createElement('div'); pool.className = 'sim-cat-pool';
+    avail.forEach(wId => {
+      const w = byId.get(wId); if (!w) return;
+      const chip = document.createElement('button'); chip.type = 'button';
+      chip.className = 'sim-cat-chip' + (sim.activeBlankWordId === wId ? ' active-item' : '');
+      chip.disabled = sim.answered; chip.textContent = w.text || w.id;
+      if (!sim.answered) {
+        chip.draggable = true;
+        chip.addEventListener('dragstart', e => { sim.dragBlankWordId = wId; e.dataTransfer.effectAllowed = 'move'; });
+        chip.onclick = () => {
+          if (sim.activeBlankId) place(sim.activeBlankId, wId);
+          else { sim.activeBlankWordId = (sim.activeBlankWordId === wId) ? null : wId; renderSim(); }
+        };
+      }
+      pool.appendChild(chip);
+    });
+    wrap.appendChild(pool);
+    return wrap;
+  }
+
+  function validateSimQuestion(q) {
+    let ok = false;
+    if (q.type === 'matching') {
+      ok = (q.leftItems || []).length > 0 && (q.leftItems || []).every(l => sim.userPairs[l.id] === q.correctPairs[l.id]);
+    } else if (q.type === 'ordering') {
+      const exp = q.correctOrderIds || [];
+      ok = exp.length >= 2 && exp.length === sim.userOrder.length && exp.every((id, i) => sim.userOrder[i] === id);
+    } else if (q.type === 'categorize') {
+      const items = q.categoryItems || [], exp = q.correctCategories || {};
+      ok = items.length >= 2 && items.every(it => sim.userCategories[it.id] === exp[it.id]);
+    } else if (q.type === 'fill_in_blanks') {
+      const bp = parseBlankText(q.blankText);
+      ok = bp.uniqueBlankIds.length > 0 && bp.uniqueBlankIds.every(bId => isBlankSlotCorrect(q, bId, sim.userBlanks[bId]));
+    } else {
+      const exp = new Set(q.correctOptionIds || []);
+      ok = exp.size === sim.selectedOpts.size && [...exp].every(id => sim.selectedOpts.has(id));
+    }
+    if (ok) sim.score++;
+    sim.answered = true;
+    sim.results.push({ q, ok });
+    renderSim();
+  }
+
+  /* ========================================================================
+     RÉSUMÉ CONDENSÉ & EXPORT MARKDOWN
+     ======================================================================== */
+  function openSummaryModal() {
+    if (!data) return;
+    renderSummaryModal();
+    $('summaryModal').classList.add('open');
+  }
+
+  function renderSummaryModal() {
+    const body = $('summaryBody');
+    const showHints = $('chkSumHints').checked;
+    const showExpl = $('chkSumExplanations').checked;
+    const onlyCorrect = $('chkSumOnlyCorrect').checked;
+    const typeLabels = {
+      single_choice: 'Choix unique', multiple_choice: 'Choix multiple', matching: 'Association',
+      ordering: 'Ordre', categorize: 'Catégories', fill_in_blanks: 'Texte à trous'
+    };
+
+    let tTot = 0, qTot = 0;
+    (data.levels || []).forEach(l => {
+      tTot += (l.themes || []).length;
+      (l.themes || []).forEach(t => { qTot += (t.questions || []).length; });
+    });
+
+    let html = `<div class="sum-meta">
+      <strong style="font-size:15px">${escapeHtml(data.metadata.title || 'Sans titre')}</strong>
+      <span class="badge">v${escapeHtml(data.metadata.version || '1.0.0')}</span>
+      <span class="badge">MAJ : ${escapeHtml(data.metadata.updatedAt || '—')}</span>
+      <span class="spacer"></span>
+      <span class="badge level">${(data.levels || []).length} parcours</span>
+      <span class="badge theme">${tTot} thèmes</span>
+      <span class="badge qtype">${qTot} questions</span>
+    </div>`;
+
+    (data.levels || []).forEach((lvl, li) => {
+      html += `<div class="sum-level">
+        <div class="sum-level-head">
+          <div class="sum-level-title"><span>${li + 1}. ${escapeHtml(lvl.label || '(Sans titre)')}</span></div>
+          ${lvl.description ? `<div class="sum-level-desc">${escapeHtml(lvl.description)}</div>` : ''}
+        </div>`;
+      (lvl.themes || []).forEach((thm, ti) => {
+        const td = String(thm.description ?? '').trim();
+        html += `<div class="sum-theme">
+          <div class="sum-theme-title"><span>${li + 1}.${ti + 1} ${escapeHtml(thm.label || '(Thème sans titre)')}</span><span class="badge">${(thm.questions || []).length} q.</span></div>
+          ${td ? `<div class="sum-theme-desc">${escapeHtml(td)}</div>` : ''}`;
+
+        (thm.questions || []).forEach((q, qi) => {
+          const pic = q.pictogram && PICTOGRAMS[q.pictogram] ? `<span class="badge">${PICTOGRAMS[q.pictogram].icon} ${escapeHtml(PICTOGRAMS[q.pictogram].label)}</span>` : '';
+          html += `<div class="sum-q">
+            <div class="sum-q-head">
+              <span class="sum-q-num">Q${qi + 1}</span>
+              <span class="badge qtype">${typeLabels[q.type] || q.type}</span>
+              ${pic}
+              ${q.image ? `<span class="badge">🖼 ${escapeHtml(q.image)}</span>` : ''}
+              <span class="sum-q-text">${escapeHtml(q.text || '(Question vide)')}</span>
+            </div>`;
+
+          if (q.type === 'matching') {
+            const p = (q.leftItems || []).map(l => {
+              const r = (q.rightItems || []).find(x => x.id === (q.correctPairs || {})[l.id]);
+              return `<span class="sum-pair-chip">${escapeHtml(l.text || l.id)}<span>↔</span>${escapeHtml(r ? r.text : '?')}</span>`;
+            }).join('');
+            html += `<div class="sum-pairs">${p}</div>`;
+          } else if (q.type === 'ordering') {
+            const byId = new Map((q.orderItems || []).map(it => [it.id, it]));
+            const ids = (q.correctOrderIds && q.correctOrderIds.length) ? q.correctOrderIds : (q.orderItems || []).map(it => it.id);
+            html += `<ol class="sum-order">${ids.map(id => `<li>${escapeHtml((byId.get(id) || {}).text || id)}</li>`).join('')}</ol>`;
+          } else if (q.type === 'categorize') {
+            const m = q.correctCategories || {};
+            html += `<div class="sum-cats">${(q.categories || []).map(c => {
+              const items = (q.categoryItems || []).filter(it => m[it.id] === c.id);
+              const chips = items.length ? items.map(it => `<span class="sum-pair-chip">${escapeHtml(it.text || it.id)}</span>`).join('') : '<span style="color:var(--muted)">(aucun)</span>';
+              return `<div class="sum-cat-group"><span class="sum-cat-name">${escapeHtml(c.text || c.id)} :</span> ${chips}</div>`;
+            }).join('')}</div>`;
+          } else if (q.type === 'fill_in_blanks') {
+            const byId = new Map((q.blankWords || []).map(w => [w.id, w]));
+            const m = q.correctBlanks || {}, used = new Set(Object.values(m));
+            const paras = String(q.blankText || '').split(/\r?\n/).map(line =>
+              `<div>${escapeHtml(line).replace(/\{\{\s*([A-Za-z0-9_-]+)\s*\}\}/g, (_, bId) => `<span class="sum-blank-ans">${escapeHtml((byId.get(m[bId]) || {}).text || `? (${bId})`)}</span>`)}</div>`
+            ).join('');
+            const intr = (q.blankWords || []).filter(w => !used.has(w.id));
+            html += `<div class="sum-blank-text">${paras}${!onlyCorrect && intr.length ? `<div style="font-size:11.5px;color:var(--warn)">Intrus : ${intr.map(w => escapeHtml(w.text || w.id)).join(', ')}</div>` : ''}</div>`;
+          } else {
+            const cs = new Set(q.correctOptionIds || []);
+            const opts = (q.options || []).filter(o => !onlyCorrect || cs.has(o.id));
+            html += `<ul class="sum-opts">${opts.map(o => `<li class="${cs.has(o.id) ? 'is-correct' : ''}"><span>${cs.has(o.id) ? '✓' : '○'}</span><span>${escapeHtml(o.text || '(Option vide)')}</span></li>`).join('')}</ul>`;
+          }
+
+          if (showHints && (q.hint || q.hintImage)) {
+            html += `<div class="sum-hint">🔎 Indice : ${escapeHtml(q.hint || '')} ${q.hintImage ? `<span class="badge">🖼 ${escapeHtml(q.hintImage)}</span>` : ''}</div>`;
+          }
+          if (showExpl && q.explanation && q.explanation.trim()) {
+            html += `<div class="sum-expl">💡 ${escapeHtml(q.explanation)}</div>`;
+          }
+          html += `</div>`;
+        });
+        html += `</div>`;
+      });
+      html += `</div>`;
+    });
+    body.innerHTML = html;
+  }
+
+  function buildSummaryMarkdown() {
+    const showHints = $('chkSumHints').checked, showExpl = $('chkSumExplanations').checked, onlyCorrect = $('chkSumOnlyCorrect').checked;
+    const lines = [`# ${data.metadata.title || 'Quiz'} (v${data.metadata.version || '1.0.0'})`, `Dernière mise à jour : ${data.metadata.updatedAt || '—'}`, ''];
+    (data.levels || []).forEach((lvl, li) => {
+      lines.push(`## ${li + 1}. ${lvl.label || '(Sans titre)'}`);
+      if (lvl.description) lines.push(lvl.description);
+      lines.push('');
+      (lvl.themes || []).forEach((thm, ti) => {
+        lines.push(`### ${li + 1}.${ti + 1} ${thm.label || '(Thème sans titre)'}`);
+        const td = String(thm.description ?? '').trim();
+        if (td) lines.push(td);
+        (thm.questions || []).forEach((q, qi) => {
+          lines.push(`- **Q${qi + 1}** (${q.type}) : ${q.text || '(Question vide)'}`);
+          if (q.type === 'matching') {
+            (q.leftItems || []).forEach(l => {
+              const r = (q.rightItems || []).find(x => x.id === (q.correctPairs || {})[l.id]);
+              lines.push(`  - ${l.text || l.id} ↔ ${r ? r.text : '?'}`);
+            });
+          } else if (q.type === 'ordering') {
+            const byId = new Map((q.orderItems || []).map(it => [it.id, it]));
+            (q.correctOrderIds || []).forEach((id, i) => lines.push(`  ${i + 1}. ${(byId.get(id) || {}).text || id}`));
+          } else if (q.type === 'categorize') {
+            const m = q.correctCategories || {};
+            (q.categories || []).forEach(c => {
+              const items = (q.categoryItems || []).filter(it => m[it.id] === c.id).map(it => it.text || it.id);
+              lines.push(`  - **${c.text || c.id}** : ${items.length ? items.join(', ') : '(aucun)'}`);
+            });
+          } else if (q.type === 'fill_in_blanks') {
+            const byId = new Map((q.blankWords || []).map(w => [w.id, w])), m = q.correctBlanks || {};
+            String(q.blankText || '').split(/\r?\n/).forEach(l => {
+              lines.push(`  > ${l.replace(/\{\{\s*([A-Za-z0-9_-]+)\s*\}\}/g, (_, bId) => `**[${(byId.get(m[bId]) || {}).text || bId}]**`)}`);
+            });
+          } else {
+            const cs = new Set(q.correctOptionIds || []);
+            (q.options || []).forEach(o => { if (!onlyCorrect || cs.has(o.id)) lines.push(`  - [${cs.has(o.id) ? 'x' : ' '}] ${o.text || ''}`); });
+          }
+          if (showHints && q.hint) lines.push(`  - Indice : ${q.hint}`);
+          if (showExpl && q.explanation) lines.push(`  - _Explication : ${q.explanation}_`);
+        });
+        lines.push('');
+      });
+    });
+    return lines.join('\n').trim() + '\n';
+  }
+
+  /* ========================================================================
+     ÉVÉNEMENTS GLOBAUX & INITIALISATION
+     ======================================================================== */
+  $('btnOpenJson').onclick = () => openLocalJsonFile();
+  $('btnSaveDirect').onclick = () => saveDirectJson();
+  $('btnExportJson').onclick = () => exportJsonFile();
+
+  $('btnNew').onclick = async () => {
+    if (!(await confirmDiscard())) return;
+    currentFileHandle = null; currentFileName = '';
+    data = getEmptyData();
+    openKeys.clear();
+    updateFilePill(); setDirty(false); renderAll(); syncJsonFromData();
+    toast('Nouveau quiz vierge créé');
+  };
+
+  $('btnExample').onclick = async () => {
+    if (!(await confirmDiscard())) return;
+    currentFileHandle = null; currentFileName = '';
+    data = ensureStructure(getExampleData(), true);
+    openKeys.clear();
+    updateFilePill(); setDirty(false); renderAll(); syncJsonFromData();
+    toast('Exemple complet chargé (6 types de questions)');
+  };
+
+  $('btnSimulate').onclick = () => startSimulation();
+  $('btnSimClose').onclick = () => closeSimulation();
+  $('btnSimRestart').onclick = () => { sim.view = 'levels'; renderSim(); };
+
+  $('btnSummary').onclick = () => openSummaryModal();
+  $('btnCloseSummary').onclick = () => $('summaryModal').classList.remove('open');
+  $('summaryModal').addEventListener('click', e => { if (e.target === $('summaryModal')) $('summaryModal').classList.remove('open'); });
+  $('chkSumHints').addEventListener('change', renderSummaryModal);
+  $('chkSumExplanations').addEventListener('change', renderSummaryModal);
+  $('chkSumOnlyCorrect').addEventListener('change', renderSummaryModal);
+  $('btnCopySummary').onclick = () => copyText(buildSummaryMarkdown(), 'Résumé copié');
+  $('btnPrintSummary').onclick = () => window.print();
+
+  // Médias & Sélecteur visuel
+  $('btnMedia').onclick = () => { renderMediaModal(); $('mediaModal').classList.add('open'); };
+  $('btnCloseMedia').onclick = () => $('mediaModal').classList.remove('open');
+  $('mediaModal').addEventListener('click', e => { if (e.target === $('mediaModal')) $('mediaModal').classList.remove('open'); });
+  $('btnLinkFolder').onclick = () => linkLocalImagesFolder();
+  $('btnModalAddImg').onclick = () => { $('imgAddFallbackInput').value = ''; $('imgAddFallbackInput').click(); };
+  $('imgAddFallbackInput').addEventListener('change', e => addLocalImageFiles(e.target.files));
+  document.querySelectorAll('#mediaModal .tabs button').forEach(b => {
+    b.onclick = () => { activeMediaTab = b.dataset.tab; renderMediaModal(); };
+  });
+
+  $('pickerFilter').addEventListener('input', renderPickerModal);
+  $('btnClosePicker').onclick = () => $('pickerModal').classList.remove('open');
+  $('pickerModal').addEventListener('click', e => { if (e.target === $('pickerModal')) $('pickerModal').classList.remove('open'); });
+  $('btnPickerFolder').onclick = () => linkLocalImagesFolder();
+  $('btnPickerClear').onclick = () => { if (pickerCallback) pickerCallback(''); $('pickerModal').classList.remove('open'); };
+  $('btnPickerAdd').onclick = () => {
+    const p = document.createElement('input');
+    p.type = 'file'; p.accept = '.svg,.png,.jpg,.jpeg,.webp,.gif';
+    p.onchange = async () => {
+      const added = await addLocalImageFiles(p.files);
+      if (added[0] && pickerCallback) { pickerCallback(added[0]); $('pickerModal').classList.remove('open'); }
+    };
+    p.click();
+  };
+
+  $('btnToggleJson').onclick = () => {
+    const hidden = document.body.classList.toggle('json-hidden');
+    $('btnToggleJson').classList.toggle('active', !hidden);
+    if (!hidden) $('rightPane').style.width = savedRightWidth;
+  };
+
+  $('btnAddLevel').onclick = () => {
+    data.levels.push({ id: genLevelId(data), label: 'Nouveau parcours', description: '', themes: [] });
+    openKeys.add(`L:${data.levels.length - 1}`);
+    onDataChanged(true);
+  };
+
+  $('btnExpandAll').onclick = () => {
+    data.levels.forEach((l, li) => {
+      openKeys.add(`L:${li}`);
+      l.themes.forEach((t, ti) => {
+        openKeys.add(`T:${li}:${ti}`);
+        t.questions.forEach((_, qi) => openKeys.add(`Q:${li}:${ti}:${qi}`));
+      });
+    });
+    renderAll();
+  };
+
+  $('btnCollapseAll').onclick = () => {
+    openKeys.clear();
+    renderAll();
+  };
+
+  $('searchInput').addEventListener('input', e => {
+    filterText = e.target.value.trim().toLowerCase();
+    renderAll();
+  });
+
+  $('btnFormat').onclick = () => { elJson.value = JSON.stringify(data, null, 2); updateJsonMeta(); };
+  $('btnMinify').onclick = () => { elJson.value = JSON.stringify(data); updateJsonMeta(); };
+  $('btnCopyJson').onclick = () => copyText(elJson.value, 'JSON copié');
+  $('btnFixDups').onclick = () => { deduplicateIds(data); onDataChanged(true); toast('Doublons corrigés'); };
+
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (currentFileHandle) saveDirectJson();
+      else exportJsonFile();
+    } else if (e.key === 'Escape') {
+      if ($('lightbox').classList.contains('open')) $('lightbox').classList.remove('open');
+      else if ($('summaryModal').classList.contains('open')) $('summaryModal').classList.remove('open');
+      else if ($('mediaModal').classList.contains('open')) $('mediaModal').classList.remove('open');
+      else if ($('pickerModal').classList.contains('open')) $('pickerModal').classList.remove('open');
+      else if ($('simOverlay').classList.contains('open')) closeSimulation();
+    }
+  });
+
+  // Splitter redimensionnable
+  const splitter = $('splitter'), rightPane = $('rightPane');
+  let dragging = false;
+  splitter.addEventListener('mousedown', () => {
+    dragging = true;
+    splitter.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const pct = Math.min(75, Math.max(20, ((window.innerWidth - e.clientX) / window.innerWidth) * 100));
+    savedRightWidth = pct.toFixed(1) + '%';
+    rightPane.style.width = savedRightWidth;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    splitter.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+
+  // Initialisation au chargement (exemple complet, tout replié)
+  data = ensureStructure(getExampleData(), true);
+  updateFilePill();
+  setDirty(false);
+  renderAll();
+  syncJsonFromData();
+})();
+</script>
+</body>
+</html>
