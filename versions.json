@@ -1,7 +1,17 @@
 {
-  "latest": "1.0.12",
-  "latestVersionCode": 100012,
+  "latest": "1.0.13",
+  "latestVersionCode": 100013,
   "versions": [
+    {
+      "versionCode": 100013,
+      "versionName": "1.0.13",
+      "releasedAt": "2026-12-19T00:02:00+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.13-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.13/EnergetiQuiz-v1.0.13-release.apk",
+      "sizeBytes": 28709424,
+      "sha256": "b705841780bff299615b4f7ecc5e67f1ef27c5f49e45ec271d27a26f02e70752",
+      "releaseNotes": "Nouvelle icône et écran de démarrage EnergetiQuiz, mise en forme du texte (**gras**, *italique*, __souligné__) dans tout le questionnaire, parcours mono-thème directs (sans tableau de bord intermédiaire), glisser-déposer pour « Relier les paires » et « Placer en catégories », zoom d'images plein écran avec pincement et rotation paysage, descriptions facultatives sur les thèmes, défilement guidé sur les questions, bilan de thème enrichi et écran de correction pleine largeur."
+    },
     {
       "versionCode": 100012,
       "versionName": "1.0.12",

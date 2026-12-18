@@ -1,4 +1,4 @@
-# EnergetiQuiz
+# <img src="screenshots/logo_energetiquiz.png" alt="Logo EnergetiQuiz" width="52" align="absmiddle" /> EnergetiQuiz
 
 Application Android de quiz pédagogique conçue pour les **tablettes en salle d'exposition** lors des visites de centrale nucléaire.
 
@@ -19,7 +19,7 @@ Ce dépôt public centralise :
       <sub><b>Scanner sur une nouvelle tablette</b></sub>
     </td>
     <td>
-      <p><b>Dernière version publiée : v1.0.12</b></p>
+      <p><b>Dernière version publiée : v1.0.13</b></p>
       <p>
         Scannez le QR code ci-contre avec l'appareil photo d'une tablette Android pour télécharger directement le dernier APK signé :
       </p>
@@ -28,7 +28,7 @@ Ce dépôt public centralise :
           <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/latest/download/EnergetiQuiz-latest.apk">EnergetiQuiz-latest.apk</a>
         </li>
         <li><b>Archive versionnée actuelle</b> :<br />
-          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.12/EnergetiQuiz-v1.0.12-release.apk">EnergetiQuiz-v1.0.12-release.apk</a>
+          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.13/EnergetiQuiz-v1.0.13-release.apk">EnergetiQuiz-v1.0.13-release.apk</a>
         </li>
       </ul>
       <p><sub>Android 7.0 (API 24) minimum. Les mises à jour ultérieures peuvent ensuite être lancées directement depuis le mode Administrateur de l'application (via GitHub ou clé USB).</sub></p>
@@ -50,19 +50,19 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
 **EnergetiQuiz** accompagne les groupes scolaires et les visiteurs tout au long de leur découverte de l'espace d'exposition :
 
 - **100 % autonome hors-ligne** : l'ensemble du questionnaire et de ses illustrations (SVG, PNG, WebP) est embarqué dans l'application ou stocké localement sur la tablette.
-- **Ergonomie tablette en salle d'exposition** : affichage en mode portrait à fort contraste selon la charte graphique (3 camaïeux sur fond blanc), police officielle **EDF2020**, adaptation de la taille du texte (`A-`, `A`, `A+`, `A++`) depuis l'accueil, grandes zones tactiles et zoom plein écran sur les schémas.
-- **Parcours progressifs et thèmes libres** : plusieurs parcours adaptés au public (*Découverte*, *Exploration*, *Approfondissement*), chacun composé de thèmes réalisables dans l'ordre de la visite avec sauvegarde et reprise de la progression.
+- **Ergonomie tablette en salle d'exposition** : affichage en mode portrait à fort contraste selon la charte graphique (3 camaïeux sur fond blanc), police **EDF2020**, adaptation de la taille du texte (`A-`, `A`, `A+`, `A++`) depuis l'accueil, grandes zones tactiles, mise en forme enrichie du texte (`**gras**`, `*italique*`, `__souligné__`) et zoom plein écran avec pincement et rotation paysage sur les schémas.
+- **Parcours progressifs et thèmes libres** : plusieurs parcours adaptés au public (*Découverte*, *Exploration*, *Approfondissement*), chacun composé de thèmes réalisables dans l'ordre de la visite (ou directement en mode mono-thème sans tableau de bord intermédiaire) avec descriptions facultatives, sauvegarde et reprise de la progression.
 - **Types de questions variés** :
   - **Choix unique** (`single_choice`) et **choix multiple** (`multiple_choice`) ;
-  - **Relier les paires** (`matching`) avec tracé vectoriel coloré ;
-  - **Remettre dans le bon ordre** (`ordering`) par flèches ou glisser-déposer ;
-  - **Placer en catégories** (`categorize`, 2 catégories ou plus) ;
+  - **Relier les paires** (`matching`) par glisser-déposer au doigt ou par tap avec tracé vectoriel coloré ;
+  - **Remettre dans le bon ordre** (`ordering`) par flèches mises en valeur ou glisser-déposer ;
+  - **Placer en catégories** (`categorize`, 2 catégories ou plus) par glisser-déposer ou sélection rapide ;
   - **Texte à trous** (`fill_in_blanks`) par glisser-déposer, tap rapide ou menu déroulant, avec mots mélangés à usage unique et gestion des intrus.
 - **Aides pédagogiques** :
   - Pictogrammes *« Dans l'exposition »* / *« Connaissances personnelles »* ;
   - **Indices facultatifs** (texte et/ou image) affichables à la demande ;
-  - **Correction immédiate** avec explication pédagogique (activable/désactivable).
-- **Bilan pour les animateurs** : score global pondéré, détail par thème, revue complète des réponses et des erreurs, et option de réouverture du dernier bilan clôturé depuis l'accueil.
+  - **Correction immédiate** avec explication pédagogique et défilement automatique (activable/désactivable).
+- **Bilans et correction animateur** : bilan de thème avec encouragement et pastilles par question, bilan global pondéré, écran de correction pleine largeur avec filtrage erreurs/toutes, et option de réouverture du dernier bilan clôturé depuis l'accueil.
 - **Mode Administrateur sécurisé (code PIN)** :
   - Réglage du feedback immédiat, du mélange des questions/propositions et du délai d'inactivité (1, 5, 10, 15, 20, 25 ou 30 min, avec sortie automatique fixe au bout d'1 min en mode administrateur sans perte de progression) ;
   - Mise à jour du questionnaire par **clé USB / dossier**, **archive `.zip`**, **URL distante** ou **scan de QR code** ;
@@ -76,7 +76,7 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
   <tr>
     <td align="center" width="25%">
       <img src="screenshots/01_accueil.png" alt="Écran d'accueil" width="220" /><br />
-      <sub><b>1. Accueil</b><br />Choix du parcours</sub>
+      <sub><b>1. Accueil</b><br />Choix du parcours &amp; taille du texte</sub>
     </td>
     <td align="center" width="25%">
       <img src="screenshots/02_tableau_de_bord.png" alt="Tableau de bord d'un parcours" width="220" /><br />
@@ -84,11 +84,11 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
     </td>
     <td align="center" width="25%">
       <img src="screenshots/03_question_qcm.png" alt="Question QCM avec feedback" width="220" /><br />
-      <sub><b>3. QCM &amp; feedback</b><br />Pictogramme, indice et explication</sub>
+      <sub><b>3. QCM &amp; feedback</b><br />Schéma, pictogramme et explication</sub>
     </td>
     <td align="center" width="25%">
       <img src="screenshots/04_question_relier.png" alt="Question Relier les paires" width="220" /><br />
-      <sub><b>4. Relier les paires</b><br />Associations visuelles</sub>
+      <sub><b>4. Relier les paires</b><br />Glisser-déposer et liaisons colorées</sub>
     </td>
   </tr>
   <tr>
@@ -98,15 +98,33 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
     </td>
     <td align="center" width="25%">
       <img src="screenshots/06_question_categories.png" alt="Question Placer en catégories" width="220" /><br />
-      <sub><b>6. Placer en catégories</b><br />2 catégories ou plus</sub>
+      <sub><b>6. Placer en catégories</b><br />Glisser-déposer et sélection rapide</sub>
     </td>
     <td align="center" width="25%">
-      <img src="screenshots/07_bilan_parcours.png" alt="Bilan du parcours" width="220" /><br />
-      <sub><b>7. Bilan final</b><br />Score pondéré &amp; correction animateur</sub>
+      <img src="screenshots/07_question_texte_a_trous.png" alt="Question Texte à trous" width="220" /><br />
+      <sub><b>7. Texte à trous</b><br />Glisser-déposer, tap rapide et intrus</sub>
     </td>
     <td align="center" width="25%">
-      <img src="screenshots/08_mode_admin.png" alt="Panneau administrateur" width="220" /><br />
-      <sub><b>8. Mode Administrateur</b><br />Paramètres, imports et mises à jour</sub>
+      <img src="screenshots/08_zoom_image.png" alt="Zoom plein écran sur un schéma" width="220" /><br />
+      <sub><b>8. Zoom plein écran</b><br />Pincement, légende et rotation paysage</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="screenshots/09_bilan_theme.png" alt="Résultat de thème" width="220" /><br />
+      <sub><b>9. Résultat de thème</b><br />Score et pastilles question par question</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/10_bilan_parcours.png" alt="Bilan final du parcours" width="220" /><br />
+      <sub><b>10. Bilan du parcours</b><br />Score global pondéré et détail par thème</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/11_correction_animateur.png" alt="Correction animateur pleine largeur" width="220" /><br />
+      <sub><b>11. Correction animateur</b><br />Revue pleine largeur des réponses</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/12_mode_admin.png" alt="Mode Administrateur" width="220" /><br />
+      <sub><b>12. Mode Administrateur</b><br />Paramètres, imports et mises à jour</sub>
     </td>
   </tr>
 </table>
@@ -117,6 +135,7 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
 
 | Version | `versionCode` | Date | Téléchargement | Nouveautés et évolutions |
 | :---: | :---: | :---: | :---: | :--- |
+| **1.0.13** | `100013` | 19/12/2026 | [APK v1.0.13](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.13/EnergetiQuiz-v1.0.13-release.apk) | Nouvelle icône et écran de démarrage EnergetiQuiz, mise en forme du texte (`**gras**`, `*italique*`, `__souligné__`) dans tout le questionnaire, parcours mono-thème directs, glisser-déposer pour « Relier les paires » et « Placer en catégories », zoom plein écran avec pincement et rotation paysage, descriptions facultatives sur les thèmes, défilement guidé, bilan de thème enrichi et écran de correction pleine largeur. |
 | **1.0.12** | `100012` | 18/12/2026 | [APK v1.0.12](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.12/EnergetiQuiz-v1.0.12-release.apk) | Nouveau type de question **« Texte à trous »** (`fill_in_blanks`, glisser-déposer, tap rapide et menu déroulant sur chaque trou, mots toujours mélangés à usage unique avec gestion des intrus) et 3 nouveaux exercices intégrés. |
 | **1.0.11** | `100011` | 17/12/2026 | [APK v1.0.11](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.11/EnergetiQuiz-v1.0.11-release.apk) | Nouvelle **charte graphique** (3 camaïeux bleu/orange/vert, fond blanc majoritaire et contraste renforcé) et **adaptation de la taille du texte** (`-1`, `Normal`, `+1`, `+2`) accessible en bas de l'accueil avec réinitialisation automatique au timeout ou reset. |
 | **1.0.10** | `100010` | 17/12/2026 | [APK v1.0.10](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.10/EnergetiQuiz-v1.0.10-release.apk) | Mises à jour depuis les **releases GitHub** (`versions.json`) ou par **APK local / clé USB**, vérification SHA-256 et signature cryptographique, détection réseau préalable, barre de progression annulable, nouveautés cumulées et historique des versions en mode Administrateur. |
