@@ -1,7 +1,17 @@
 {
-  "latest": "1.0.11",
-  "latestVersionCode": 100011,
+  "latest": "1.0.12",
+  "latestVersionCode": 100012,
   "versions": [
+    {
+      "versionCode": 100012,
+      "versionName": "1.0.12",
+      "releasedAt": "2026-12-18T16:13:00+01:00",
+      "apkFileName": "EnergetiQuiz-v1.0.12-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.0.12/EnergetiQuiz-v1.0.12-release.apk",
+      "sizeBytes": 26445426,
+      "sha256": "d91f1da91d577c4410c3697f0e50a895668b3c02140d9387a49a00f96d222d49",
+      "releaseNotes": "Nouveau type de question « Texte à trous » (glisser-déposer, tap rapide et menu déroulant sur chaque trou, mots mélangés à usage unique avec gestion des intrus) et 3 nouveaux exercices intégrés."
+    },
     {
       "versionCode": 100011,
       "versionName": "1.0.11",
