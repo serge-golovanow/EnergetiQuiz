@@ -392,8 +392,10 @@
     gap: 7px;
   }
   .att-card.has-err { border-color: rgba(248, 81, 73, 0.6); }
+  .att-card.has-warn { border-color: rgba(210, 153, 34, 0.55); }
   .att-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .att-err { font-size: 11.5px; color: #ffa198; }
+  .att-warn { font-size: 11.5px; color: #f2cc60; }
 
   .opt-row { display: flex; align-items: center; gap: 6px; }
   .opt-row input[type="checkbox"], .opt-row input[type="radio"] {
@@ -489,6 +491,17 @@
     background: var(--accent-bg); border: 1px solid rgba(47, 129, 247, 0.35);
     margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
     gap: 10px; flex-wrap: wrap; font-size: 12px;
+  }
+  .media-warn-bar {
+    padding: 9px 12px; border-radius: var(--radius);
+    background: var(--warn-bg); border: 1px solid rgba(210, 153, 34, 0.5);
+    color: #f2cc60; margin-bottom: 12px; font-size: 12px; line-height: 1.45;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .lightbox-warn {
+    max-width: 720px; padding: 8px 12px; border-radius: var(--radius);
+    background: var(--warn-bg); border: 1px solid rgba(210, 153, 34, 0.5);
+    color: #f2cc60; font-size: 12px; line-height: 1.4; text-align: center;
   }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
   .g-item {
@@ -643,7 +656,7 @@
   <!-- Inputs cachés (replis hors File System Access API) -->
   <input id="fileOpenInput" type="file" accept=".json,application/json" hidden>
   <input id="folderFallbackInput" type="file" webkitdirectory multiple hidden>
-  <input id="mediaAddFallbackInput" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.webm,.mp3,.ogg,.m4a,.wav,.pdf,.vtt,.srt" multiple hidden>
+  <input id="mediaAddFallbackInput" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,.mp4,.webm,.mkv,.mov,.m4v,.mp3,.ogg,.m4a,.wav,.opus,.aac,.pdf,.vtt,.srt" multiple hidden>
 </header>
 
 <main>
@@ -786,12 +799,14 @@
      CONSTANTES MULTIMÉDIAS (SPÉCIFICATION ENERGETIQUIZ) & ÉTAT LOCAL
      ======================================================================== */
   const IMAGE_EXTS      = new Set(['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif']);
-  const VIDEO_EXTS      = new Set(['mp4', 'webm']);
-  const AUDIO_EXTS      = new Set(['mp3', 'ogg', 'm4a', 'wav']);
+  const VIDEO_EXTS      = new Set(['mp4', 'webm', 'mkv', 'mov', 'm4v']);
+  const VIDEO_WARN_EXTS = new Set(['mkv', 'mov']);
+  const AUDIO_EXTS      = new Set(['mp3', 'ogg', 'm4a', 'wav', 'opus', 'aac']);
   const PDF_EXTS        = new Set(['pdf']);
   const SUBTITLE_EXTS   = new Set(['vtt', 'srt']);
   const MEDIA_PATH_EXTS = new Set([...IMAGE_EXTS, ...VIDEO_EXTS, ...AUDIO_EXTS, ...PDF_EXTS]);
   const ALL_MEDIA_EXTS  = new Set([...MEDIA_PATH_EXTS, ...SUBTITLE_EXTS]);
+  const IGNORED_NON_MEDIA_NAMES = new Set(['quiz.json', 'versionquiz.json', 'import_meta.json', '.ds_store', 'thumbs.db', 'desktop.ini']);
 
   const PICTOGRAMS = {
     '': { label: 'Aucun', icon: '' },
@@ -814,6 +829,7 @@
   let mediaDirHandle = null;
   let mediaFolderMode = 'none'; // 'none' | 'fsa' | 'webkit'
   let localMedia = new Map();   // "media/nom.ext" -> { name, path, ext, kind, size, url, file }
+  let unsupportedLocalFiles = []; // Fichiers non supportés rencontrés dans media/ (ex. .avi)
   let activeTempBlobUrls = [];  // Blobs temporaires (ex. conversion SRT -> VTT en Lightbox)
 
   let openKeys = new Set();     // Tout replié par défaut
@@ -1274,6 +1290,17 @@
     }[kind] || '📎';
   }
 
+  function getMediaCompatibilityWarning(path) {
+    const ext = getExt(path);
+    if (!VIDEO_WARN_EXTS.has(ext)) return '';
+    return `Format .${ext} à compatibilité variable selon les codecs internes (privilégiez H.264 + AAC, ou .mp4 pour une lecture garantie sur toutes les tablettes et un aperçu fiable dans le navigateur).`;
+  }
+
+  function isIgnoredSystemFile(fileName) {
+    const lower = String(fileName || '').trim().toLowerCase();
+    return !lower || lower.startsWith('.') || IGNORED_NON_MEDIA_NAMES.has(lower);
+  }
+
   function isSafeRelativePath(path) {
     const p = String(path || '');
     if (!p || p.startsWith('/') || p.includes(':') || p.includes('\\')) return false;
@@ -1309,6 +1336,7 @@
       if (item.url && item.url.startsWith('blob:')) URL.revokeObjectURL(item.url);
     });
     localMedia.clear();
+    unsupportedLocalFiles = [];
   }
 
   function registerLocalFile(file) {
@@ -1361,15 +1389,20 @@
         for await (const [name, handle] of dir.entries()) {
           if (handle.kind !== 'file') continue;
           const ext = getExt(name);
-          if (!ALL_MEDIA_EXTS.has(ext)) continue;
+          if (!ALL_MEDIA_EXTS.has(ext)) {
+            if (!isIgnoredSystemFile(name)) unsupportedLocalFiles.push(name);
+            continue;
+          }
           const file = await handle.getFile();
           registerLocalFile(file);
         }
+        unsupportedLocalFiles.sort((a, b) => a.localeCompare(b));
         refreshDatalists();
         renderAll();
         if ($('mediaModal').classList.contains('open')) renderMediaModal();
         if ($('pickerModal').classList.contains('open')) renderPickerModal();
-        toast(`Dossier "${dir.name}" associé (${localMedia.size} fichier(s), lecture/écriture)`);
+        const unsupNote = unsupportedLocalFiles.length ? ` · ⚠ ${unsupportedLocalFiles.length} fichier(s) non supporté(s)` : '';
+        toast(`Dossier "${dir.name}" associé (${localMedia.size} fichier(s)${unsupNote})`);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -1385,12 +1418,18 @@
     mediaDirHandle = null;
     mediaFolderMode = 'webkit';
     clearLocalMedia();
-    files.forEach(f => registerLocalFile(f));
+    files.forEach(f => {
+      if (!registerLocalFile(f) && !isIgnoredSystemFile(f.name)) {
+        unsupportedLocalFiles.push(f.name);
+      }
+    });
+    unsupportedLocalFiles.sort((a, b) => a.localeCompare(b));
     refreshDatalists();
     renderAll();
     if ($('mediaModal').classList.contains('open')) renderMediaModal();
     if ($('pickerModal').classList.contains('open')) renderPickerModal();
-    toast(`${localMedia.size} fichier(s) chargé(s) en aperçu local`);
+    const unsupNote = unsupportedLocalFiles.length ? ` · ⚠ ${unsupportedLocalFiles.length} fichier(s) non supporté(s)` : '';
+    toast(`${localMedia.size} fichier(s) chargé(s) en aperçu local${unsupNote}`);
   });
 
   async function addLocalMediaFiles(fileList) {
@@ -1398,11 +1437,16 @@
     if (!files.length) return [];
     const added = [];
     const rejected = [];
+    const warnAdded = [];
 
     for (const file of files) {
       const ext = getExt(file.name);
       if (!ALL_MEDIA_EXTS.has(ext)) {
         rejected.push(file.name);
+        if (!isIgnoredSystemFile(file.name) && !unsupportedLocalFiles.includes(file.name)) {
+          unsupportedLocalFiles.push(file.name);
+          unsupportedLocalFiles.sort((a, b) => a.localeCompare(b));
+        }
         continue;
       }
       if (mediaDirHandle) {
@@ -1416,7 +1460,10 @@
         }
       }
       const p = registerLocalFile(file);
-      if (p) added.push(p);
+      if (p) {
+        added.push(p);
+        if (VIDEO_WARN_EXTS.has(ext)) warnAdded.push(file.name);
+      }
     }
 
     refreshDatalists();
@@ -1424,12 +1471,16 @@
     if ($('mediaModal').classList.contains('open')) renderMediaModal();
     if ($('pickerModal').classList.contains('open')) renderPickerModal();
 
-    if (added.length) {
+    if (added.length && rejected.length) {
+      toast(`${added.length} fichier(s) ajouté(s), mais ${rejected.length} format(s) non supporté(s) ignoré(s) (${rejected[0]})`);
+    } else if (added.length && warnAdded.length) {
+      toast(`⚠ ${added.length} fichier(s) ajouté(s) — format .mkv/.mov dépendant des codecs (privilégiez H.264 + AAC ou .mp4)`);
+    } else if (added.length) {
       toast(mediaDirHandle
         ? `${added.length} fichier(s) copié(s) dans le dossier media/ associé`
         : `${added.length} fichier(s) ajouté(s) en aperçu (pensez à les placer dans media/)`);
     } else if (rejected.length) {
-      toast(`Format non supporté : ${rejected[0]}`);
+      toast(`⚠️ Format non supporté : ${rejected.join(', ')} (vidéos : MP4, WebM, MKV, MOV, M4V ; audio : MP3, OGG, M4A, WAV, OPUS, AAC)`);
     }
     return added;
   }
@@ -1466,9 +1517,23 @@
   function updateMediaBadge() {
     const refs = getReferencedMedia();
     const missing = mediaFolderMode !== 'none' ? refs.filter(r => !localMedia.has(r.path)).length : 0;
+    const unsupportedRefs = refs.filter(r => !ALL_MEDIA_EXTS.has(getExt(r.path))).length;
+    const partialFormats = new Set([
+      ...[...localMedia.values()].filter(m => VIDEO_WARN_EXTS.has(m.ext)).map(m => m.path),
+      ...refs.filter(r => VIDEO_WARN_EXTS.has(getExt(r.path))).map(r => r.path)
+    ]).size;
+    const warnCount = unsupportedLocalFiles.length + unsupportedRefs + partialFormats;
     const b = $('mediaBadge');
-    b.textContent = missing > 0 ? `${localMedia.size} · ${missing} ⚠` : String(localMedia.size);
-    b.style.color = missing > 0 ? 'var(--err)' : '';
+    if (missing > 0) {
+      b.textContent = `${localMedia.size} · ${missing} ⚠`;
+      b.style.color = 'var(--err)';
+    } else if (warnCount > 0) {
+      b.textContent = `${localMedia.size} · ${warnCount} ⚠`;
+      b.style.color = '#f2cc60';
+    } else {
+      b.textContent = String(localMedia.size);
+      b.style.color = '';
+    }
   }
 
   function refreshVisibleMediaIndicators() {
@@ -1883,7 +1948,7 @@
     }
     if (!isSafeRelativePath(p)) errors.push(`${label} : chemin "${p}" invalide (relatif sûr avec "/" requis).`);
     const ext = getExt(p);
-    if (!MEDIA_PATH_EXTS.has(ext)) errors.push(`${label} : extension ".${ext || '?'}" non supportée.`);
+    if (!MEDIA_PATH_EXTS.has(ext)) errors.push(`${label} : format ".${ext || '?'}" non supporté (formats pris en charge : PNG, JPG, WebP, SVG, GIF, MP4, WebM, MKV, MOV, M4V, PDF, MP3, OGG, M4A, WAV, OPUS, AAC).`);
     else if (checkExists && !localMedia.has(p)) errors.push(`${label} : fichier "${p}" absent du dossier media/ associé.`);
 
     if (att.poster && String(att.poster).trim()) {
@@ -2276,6 +2341,11 @@
       };
       content.appendChild(img);
     } else if (kind === 'video') {
+      const wrap = document.createElement('div');
+      wrap.style.display = 'flex';
+      wrap.style.flexDirection = 'column';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = '10px';
       const v = document.createElement('video');
       v.controls = true; v.preload = 'metadata'; v.src = url;
       if (options.poster) v.poster = getMediaUrl(options.poster);
@@ -2289,7 +2359,19 @@
           v.appendChild(tr);
         }
       }
-      content.appendChild(v);
+      wrap.appendChild(v);
+      const compatWarn = getMediaCompatibilityWarning(p);
+      const warnBox = document.createElement('div');
+      warnBox.className = 'lightbox-warn';
+      if (compatWarn) {
+        warnBox.textContent = '⚠️ ' + compatWarn;
+        wrap.appendChild(warnBox);
+      }
+      v.addEventListener('error', () => {
+        warnBox.textContent = `⚠️ Aperçu impossible dans ce navigateur pour "${p}" (conteneur ou codec non pris en charge par le navigateur). Sur tablette, le fichier fonctionnera uniquement s'il utilise des codecs standards (H.264 + AAC) ; convertissez-le en .mp4 pour garantir la lecture.`;
+        if (!warnBox.parentElement) wrap.appendChild(warnBox);
+      });
+      content.appendChild(wrap);
     } else if (kind === 'audio') {
       const a = document.createElement('audio');
       a.controls = true; a.src = url; a.style.width = 'min(480px, 82vw)';
@@ -2353,14 +2435,18 @@
     grid.className = 'gallery';
     list.forEach(m => {
       const kind = deduceMediaKind(m.path);
+      const compatWarn = getMediaCompatibilityWarning(m.path);
       const item = document.createElement('div');
       item.className = 'g-item selectable' + (m.path === pickerCurrentVal ? ' selected' : '');
       const prevHtml = (kind === 'image' || kind === 'animation')
         ? `<img src="${escapeHtml(m.url)}" alt="">`
         : `<span>${mediaKindEmoji(kind)}</span>`;
+      const warnBadge = compatWarn
+        ? `<span class="badge warn" title="${escapeHtml(compatWarn)}">⚠ Format .${escapeHtml(m.ext)}</span>`
+        : '';
       item.innerHTML = `<div class="g-preview">${prevHtml}</div>
         <div class="g-name">${escapeHtml(m.name)}</div>
-        <div class="g-meta">${mediaKindLabel(kind)} · ${formatBytes(m.size)}</div>`;
+        <div class="g-meta">${mediaKindLabel(kind)} · ${formatBytes(m.size)}</div>${warnBadge}`;
       item.onclick = () => {
         if (pickerCallback) pickerCallback(m.path);
         $('pickerModal').classList.remove('open');
@@ -2397,6 +2483,29 @@
     infoBar.innerHTML = `<span>${modeMsg}</span>`;
     body.appendChild(infoBar);
 
+    const unsupportedRefPaths = [...new Set(refs.filter(r => !ALL_MEDIA_EXTS.has(getExt(r.path))).map(r => r.path))];
+    const partialSupportFiles = [...new Set([
+      ...[...localMedia.values()].filter(m => VIDEO_WARN_EXTS.has(m.ext)).map(m => m.name),
+      ...refs.filter(r => VIDEO_WARN_EXTS.has(getExt(r.path))).map(r => r.path)
+    ])];
+
+    if (unsupportedLocalFiles.length || unsupportedRefPaths.length || partialSupportFiles.length) {
+      const warnBar = document.createElement('div');
+      warnBar.className = 'media-warn-bar';
+      const lines = [];
+      if (unsupportedLocalFiles.length) {
+        lines.push(`<div><strong>⚠️ Formats non supportés ignorés dans media/ (${unsupportedLocalFiles.length}) :</strong> ${escapeHtml(unsupportedLocalFiles.join(', '))} — convertissez les vidéos en <code>.mp4</code> (H.264 + AAC).</div>`);
+      }
+      if (unsupportedRefPaths.length) {
+        lines.push(`<div><strong>⚠️ Médias non supportés référencés dans le quiz (${unsupportedRefPaths.length}) :</strong> ${escapeHtml(unsupportedRefPaths.join(', '))}.</div>`);
+      }
+      if (partialSupportFiles.length) {
+        lines.push(`<div><strong>⚠️ Formats vidéo à compatibilité partielle (.mkv / .mov) :</strong> ${escapeHtml(partialSupportFiles.join(', '))} — la lecture dépend des codecs internes (H.264 + AAC recommandés ; préférez <code>.mp4</code> pour une compatibilité universelle).</div>`);
+      }
+      warnBar.innerHTML = lines.join('');
+      body.appendChild(warnBar);
+    }
+
     if (activeMediaTab === 'gallery' || activeMediaTab === 'unused') {
       const list = (activeMediaTab === 'gallery' ? [...localMedia.values()] : unused)
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -2411,6 +2520,7 @@
       grid.className = 'gallery';
       list.forEach(m => {
         const kind = deduceMediaKind(m.path);
+        const compatWarn = getMediaCompatibilityWarning(m.path);
         const item = document.createElement('div');
         item.className = 'g-item';
         const prev = document.createElement('div');
@@ -2426,7 +2536,15 @@
         const btnCopy = document.createElement('button'); btnCopy.className = 'sm'; btnCopy.textContent = 'Copier chemin';
         btnCopy.onclick = () => copyText(m.path, `Copié : ${m.path}`);
 
-        item.append(prev, name, meta, btnCopy);
+        item.append(prev, name, meta);
+        if (compatWarn) {
+          const wb = document.createElement('span');
+          wb.className = 'badge warn';
+          wb.title = compatWarn;
+          wb.textContent = `⚠ .${m.ext} (selon codecs)`;
+          item.appendChild(wb);
+        }
+        item.appendChild(btnCopy);
         grid.appendChild(item);
       });
       body.appendChild(grid);
@@ -2523,8 +2641,9 @@
         status.title = 'Chemin ou extension invalide';
         thumbImg.classList.remove('visible'); thumbIcon.style.display = 'none';
       } else if (inMap) {
-        status.className = 'img-status ok';
-        status.title = 'Présent dans le dossier media/ local';
+        const compatWarn = getMediaCompatibilityWarning(p);
+        status.className = compatWarn ? 'img-status warn' : 'img-status ok';
+        status.title = compatWarn || 'Présent dans le dossier media/ local';
         if (kind === 'image' || kind === 'animation') {
           thumbImg.src = getMediaUrl(p);
           thumbImg.classList.add('visible');
@@ -2539,8 +2658,9 @@
         status.title = 'Introuvable dans le dossier media/ associé';
         thumbImg.classList.remove('visible'); thumbIcon.style.display = 'none';
       } else {
+        const compatWarn = getMediaCompatibilityWarning(p);
         status.className = 'img-status warn';
-        status.title = 'Format valide — associez le dossier media/ pour vérifier et prévisualiser';
+        status.title = compatWarn || 'Format valide — associez le dossier media/ pour vérifier et prévisualiser';
         thumbImg.classList.remove('visible');
         thumbIcon.textContent = mediaKindEmoji(kind);
         thumbIcon.style.display = 'inline-flex';
@@ -2691,12 +2811,13 @@
     arr.forEach((att, idx) => {
       const kind = deduceMediaKind(att.path);
       const errs = validateMediaAttachment(att, `#${idx + 1}`);
+      const compatWarn = !errs.length ? getMediaCompatibilityWarning(att.path) : '';
       const card = document.createElement('div');
-      card.className = 'att-card' + (errs.length ? ' has-err' : '');
+      card.className = 'att-card' + (errs.length ? ' has-err' : compatWarn ? ' has-warn' : '');
 
       const aHead = document.createElement('div');
       aHead.className = 'att-head';
-      aHead.innerHTML = `<span class="badge">${idx + 1}. ${mediaKindEmoji(kind)} ${mediaKindLabel(kind)}</span><div class="spacer"></div>`;
+      aHead.innerHTML = `<span class="badge">${idx + 1}. ${mediaKindEmoji(kind)} ${mediaKindLabel(kind)}</span>${compatWarn ? `<span class="badge warn">⚠ .${escapeHtml(getExt(att.path))}</span>` : ''}<div class="spacer"></div>`;
 
       const bPrev = document.createElement('button');
       bPrev.type = 'button'; bPrev.className = 'sm'; bPrev.textContent = '👁 Aperçu';
@@ -2718,10 +2839,12 @@
       pathWrap.innerHTML = `<label>Fichier média (path — obligatoire)</label>`;
       pathWrap.appendChild(buildMediaPathInput(att.path, 'media/fichier.mp4', MEDIA_PATH_EXTS, 'mediaDatalist', val => {
         const prevKind = deduceMediaKind(att.path);
+        const prevWarn = getMediaCompatibilityWarning(att.path);
         att.path = val;
         const newKind = deduceMediaKind(val);
+        const newWarn = getMediaCompatibilityWarning(val);
         if (onChangeValidity) onChangeValidity();
-        onDataChanged(prevKind !== newKind);
+        onDataChanged(prevKind !== newKind || prevWarn !== newWarn);
       }));
       card.appendChild(pathWrap);
 
@@ -2789,6 +2912,11 @@
         errEl.className = 'att-err';
         errEl.textContent = '⚠️ ' + errs.join(' ');
         card.appendChild(errEl);
+      } else if (compatWarn) {
+        const warnEl = document.createElement('div');
+        warnEl.className = 'att-warn';
+        warnEl.textContent = '⚠️ ' + compatWarn;
+        card.appendChild(warnEl);
       }
       box.appendChild(card);
     });

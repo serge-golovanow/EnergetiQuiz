@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.0",
-  "latestVersionCode": 101000,
+  "latest": "1.1.1",
+  "latestVersionCode": 101001,
   "versions": [
+    {
+      "versionCode": 101001,
+      "versionName": "1.1.1",
+      "releasedAt": "2026-12-26T13:52:24+01:00",
+      "apkFileName": "EnergetiQuiz-v1.1.1-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.1/EnergetiQuiz-v1.1.1-release.apk",
+      "sizeBytes": 15448568,
+      "sha256": "f4fcdb66230b5d7a1e7f86378069f038ada5cd750c40d7fd607e994d0a2f9002",
+      "releaseNotes": "Nouveaux modes de « Correction après validation » (aucune correction immédiate par défaut, correction immédiate, proposition de réessai en cas d'erreur sans solution ou avec correction), limite de réessais configurable (1 par défaut, 2, 3 ou illimité), guidage partiel optionnel avant réessai et suivi animateur des erreurs corrigées (badges aux bilans, filtre « Corrigées » et historique des essais erronés précédents), navigation entre les questions configurable (ordre imposé, « Passer et revenir » par défaut avec bouton « Plus tard » et pastilles cliquables, ou navigation libre avec conservation des brouillons), mode kiosque 2 niveaux (épinglage d'écran et Device Owner avec lanceur d'accueil dédié) et maintien de l'écran allumé, prise en charge élargie des formats vidéo/audio (.mkv, .mov, .m4v, .opus, .aac) avec avertissements de compatibilité dans l'application et l'éditeur JSON, recentrage de l'icône d'application et allègement de l'APK release."
+    },
     {
       "versionCode": 101000,
       "versionName": "1.1.0",
