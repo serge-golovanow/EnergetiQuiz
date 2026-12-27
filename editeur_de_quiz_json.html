@@ -259,6 +259,30 @@
     border-color: rgba(248, 81, 73, 0.55);
     border-left-color: var(--err);
   }
+  .q-card.has-hidden-warn, .theme-card.has-hidden-warn {
+    border-color: rgba(210, 153, 34, 0.55);
+    border-left-color: var(--warn);
+  }
+  .card.is-hidden {
+    border-style: dashed;
+  }
+  .card.is-hidden > .card-head {
+    opacity: 0.72;
+  }
+  .badge.hidden-badge {
+    color: #f2cc60;
+    border-color: rgba(210, 153, 34, 0.45);
+    background: var(--warn-bg);
+  }
+  button.hidden-toggle {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+  button.hidden-toggle.is-on {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+    color: #f2cc60;
+  }
 
   .card-head {
     display: flex;
@@ -591,6 +615,7 @@
   }
   .sum-hint { font-size: 12px; color: #f2cc60; margin: 2px 0 0 18px; padding-left: 8px; border-left: 2px solid var(--warn); }
   .sum-expl { font-size: 12px; color: var(--muted); font-style: italic; margin: 2px 0 0 18px; padding-left: 8px; border-left: 2px solid var(--border-hi); }
+  .sum-level.is-hidden, .sum-theme.is-hidden, .sum-q.is-hidden { opacity: 0.62; border-style: dashed; }
 
   @media print {
     html, body { height: auto; overflow: visible; background: #fff; color: #111; }
@@ -1792,6 +1817,7 @@
       if (!l.id) l.id = `level_${li + 1}`;
       l.label = String(l.label ?? '');
       l.description = String(l.description ?? '');
+      l.hidden = Boolean(l.hidden);
       delete l.internalTag;
       if (!Array.isArray(l.themes)) l.themes = [];
 
@@ -1801,6 +1827,7 @@
         t.description = (t.description !== null && t.description !== undefined && String(t.description).trim() !== '')
           ? String(t.description) : null;
         t.icon = t.icon ? normalizeLegacyPath(t.icon) : '';
+        t.hidden = Boolean(t.hidden);
         if (!Array.isArray(t.questions)) t.questions = [];
 
         t.questions.forEach((q, qi) => {
@@ -1808,6 +1835,7 @@
           if (!['single_choice', 'multiple_choice', 'matching', 'ordering', 'categorize', 'fill_in_blanks'].includes(q.type)) {
             q.type = 'single_choice';
           }
+          q.hidden = Boolean(q.hidden);
           if (q.pictogram === 'eye') q.pictogram = 'oeil';
           else if (q.pictogram === 'brain') q.pictogram = 'cerveau';
           q.pictogram = ['oeil', 'cerveau'].includes(q.pictogram) ? q.pictogram : '';
@@ -1916,10 +1944,13 @@
     });
 
     (out.levels || []).forEach(l => {
+      if (l.hidden) l.hidden = true; else delete l.hidden;
       (l.themes || []).forEach(t => {
+        if (t.hidden) t.hidden = true; else delete t.hidden;
         if (!t.description || !String(t.description).trim()) delete t.description;
         if (!t.icon || !String(t.icon).trim()) delete t.icon;
         (t.questions || []).forEach(q => {
+          if (q.hidden) q.hidden = true; else delete q.hidden;
           if (!q.pictogram) delete q.pictogram;
           if (!q.hint || !String(q.hint).trim()) delete q.hint;
           const m = cleanAttList(q.media);
@@ -2120,19 +2151,74 @@
     return errors;
   }
 
+  function isThemeAutoHidden(l, t) {
+    if (!t || l?.hidden || t.hidden) return false;
+    const qs = Array.isArray(t.questions) ? t.questions : [];
+    return qs.length > 0 && qs.every(q => Boolean(q && q.hidden));
+  }
+
+  function isThemeEffectivelyHidden(l, t) {
+    return Boolean(l?.hidden || t?.hidden || isThemeAutoHidden(l, t));
+  }
+
+  function isLevelAutoHidden(l) {
+    if (!l || l.hidden) return false;
+    const ts = Array.isArray(l.themes) ? l.themes : [];
+    return ts.length > 0 && ts.every(t => isThemeEffectivelyHidden(l, t));
+  }
+
+  function isLevelEffectivelyHidden(l) {
+    return Boolean(l?.hidden || isLevelAutoHidden(l));
+  }
+
+  function isQuestionEffectivelyHidden(l, t, q) {
+    return Boolean(isThemeEffectivelyHidden(l, t) || q?.hidden);
+  }
+
   function validateAllBlocking(d) {
     const issues = [];
-    (d.levels || []).forEach((l, li) => {
+    const levels = Array.isArray(d.levels) ? d.levels : [];
+    let hasAnyHiddenFlag = false;
+    levels.forEach((l, li) => {
+      if (l.hidden) hasAnyHiddenFlag = true;
       (l.themes || []).forEach((t, ti) => {
-        const tErrs = validateThemeBlocking(t);
-        if (tErrs.length) issues.push({ id: t.id, kind: 'Thème', keys: [`L:${li}`, `T:${li}:${ti}`], errors: tErrs });
+        if (t.hidden) hasAnyHiddenFlag = true;
+        const themeHidden = isThemeEffectivelyHidden(l, t);
+        if (!themeHidden) {
+          const tErrs = validateThemeBlocking(t);
+          if (tErrs.length) issues.push({ id: t.id, kind: 'Thème', keys: [`L:${li}`, `T:${li}:${ti}`], errors: tErrs });
+        }
         (t.questions || []).forEach((q, qi) => {
-          const qErrs = validateQuestionBlocking(q);
-          if (qErrs.length) issues.push({ id: q.id, kind: TYPE_LABELS[q.type] || q.type, keys: [`L:${li}`, `T:${li}:${ti}`, `Q:${li}:${ti}:${qi}`], errors: qErrs });
+          if (q.hidden) hasAnyHiddenFlag = true;
+          if (!isQuestionEffectivelyHidden(l, t, q)) {
+            const qErrs = validateQuestionBlocking(q);
+            if (qErrs.length) issues.push({ id: q.id, kind: TYPE_LABELS[q.type] || q.type, keys: [`L:${li}`, `T:${li}:${ti}`, `Q:${li}:${ti}:${qi}`], errors: qErrs });
+          }
         });
       });
     });
+    if (levels.length > 0 && hasAnyHiddenFlag && levels.every(l => isLevelEffectivelyHidden(l))) {
+      issues.push({
+        id: 'pack',
+        kind: 'Visibilité',
+        keys: ['L:0'],
+        errors: ['Aucun parcours visible : au moins un parcours avec une question visible est requis.']
+      });
+    }
     return issues;
+  }
+
+  function countHiddenZoneWarnings(d) {
+    let count = 0;
+    (d.levels || []).forEach(l => {
+      (l.themes || []).forEach(t => {
+        if (isThemeEffectivelyHidden(l, t) && validateThemeBlocking(t).length > 0) count++;
+        (t.questions || []).forEach(q => {
+          if (isQuestionEffectivelyHidden(l, t, q) && validateQuestionBlocking(q).length > 0) count++;
+        });
+      });
+    });
+    return count;
   }
 
   async function checkBlockingBeforeSave() {
@@ -2142,7 +2228,7 @@
     const more = issues.length > 5 ? `\n... et ${issues.length - 5} autre(s) élément(s).` : '';
     const go = await openDialog({
       title: 'Validation bloquante',
-      message: `Enregistrement bloqué car ${issues.length} élément(s) contiennent des erreurs :\n\n${summary}${more}`,
+      message: `Enregistrement bloqué car ${issues.length} élément(s) visible(s) contiennent des erreurs :\n\n${summary}${more}`,
       buttons: [
         { label: 'Fermer', value: false },
         { label: 'Aller à la 1re erreur', cls: 'primary', value: true }
@@ -2250,7 +2336,10 @@
       await writable.write(content);
       await writable.close();
       setDirty(false);
-      toast(`${currentFileName} enregistré directement`);
+      const hiddenWarns = countHiddenZoneWarnings(data);
+      toast(hiddenWarns > 0
+        ? `${currentFileName} enregistré (${hiddenWarns} avertissement(s) en zone masquée)`
+        : `${currentFileName} enregistré directement`);
     } catch (err) {
       toast('Erreur d\'enregistrement : ' + err.message);
     }
@@ -2262,6 +2351,8 @@
     renderMetaDate();
     syncJsonFromData();
     const content = JSON.stringify(buildCleanExportData(data), null, 2) + '\n';
+    const hiddenWarns = countHiddenZoneWarnings(data);
+    const warnSuffix = hiddenWarns > 0 ? ` (${hiddenWarns} avertissement(s) en zone masquée)` : '';
 
     if (typeof window.showSaveFilePicker === 'function') {
       try {
@@ -2276,7 +2367,7 @@
         currentFileName = handle.name || 'quiz.json';
         updateFilePill();
         setDirty(false);
-        toast(`${currentFileName} exporté`);
+        toast(`${currentFileName} exporté${warnSuffix}`);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -2762,12 +2853,29 @@
      ======================================================================== */
   function updateStats() {
     if (!data) { $('stats').textContent = ''; return; }
-    let tCount = 0, qCount = 0;
+    let visL = 0, hidL = 0, visT = 0, hidT = 0, visQ = 0, hidQ = 0;
     data.levels.forEach(l => {
-      tCount += l.themes.length;
-      l.themes.forEach(t => { qCount += t.questions.length; });
+      const lHidden = isLevelEffectivelyHidden(l);
+      if (lHidden) hidL++; else visL++;
+      l.themes.forEach(t => {
+        const tHidden = isThemeEffectivelyHidden(l, t);
+        if (tHidden) {
+          hidT++;
+          hidQ += t.questions.length;
+        } else {
+          visT++;
+          t.questions.forEach(q => {
+            if (q.hidden) hidQ++; else visQ++;
+          });
+        }
+      });
     });
-    $('stats').textContent = `${data.levels.length} parcours · ${tCount} thèmes · ${qCount} questions`;
+    const parts = [
+      `${visL} parcours${hidL ? ` (+${hidL} masq.)` : ''}`,
+      `${visT} thèmes${hidT ? ` (+${hidT} masq.)` : ''}`,
+      `${visQ} questions${hidQ ? ` (+${hidQ} masq.)` : ''}`
+    ];
+    $('stats').textContent = parts.join(' · ');
   }
 
   function matchesFilter(obj) {
@@ -2954,9 +3062,13 @@
       if (!matchesFilter(level)) return;
       const lKey = `L:${li}`;
       const isOpen = filterText ? true : openKeys.has(lKey);
+      const lAutoHidden = isLevelAutoHidden(level);
+      const lEffHidden = isLevelEffectivelyHidden(level);
+      const visThemesInLevel = level.themes.filter(t => !isThemeEffectivelyHidden(level, t)).length;
+      const hidThemesInLevel = level.themes.length - visThemesInLevel;
 
       const lCard = document.createElement('div');
-      lCard.className = 'card level-card' + (isOpen ? '' : ' collapsed');
+      lCard.className = 'card level-card' + (isOpen ? '' : ' collapsed') + (lEffHidden ? ' is-hidden' : '');
       lCard.dataset.key = lKey;
 
       const lHead = document.createElement('div');
@@ -2964,8 +3076,16 @@
       lHead.innerHTML = `
         <span class="chev">▶</span>
         <span class="badge level">${escapeHtml(level.id)}</span>
+        ${lEffHidden ? `<span class="badge hidden-badge">${level.hidden ? '🙈 Masqué' : '🙈 Masqué (auto)'}</span>` : ''}
         <span class="card-title">${level.label ? renderFormattedHtml(level.label, { preserveNewlines: false }) : '(Sans titre)'}</span>
-        <span class="badge">${level.themes.length} th.</span>`;
+        <span class="badge">${visThemesInLevel} th.${hidThemesInLevel ? ` (+${hidThemesInLevel} masq.)` : ''}</span>`;
+      const btnHideL = document.createElement('button');
+      btnHideL.type = 'button';
+      btnHideL.className = 'sm hidden-toggle' + (level.hidden ? ' is-on' : '');
+      btnHideL.textContent = level.hidden ? '🙈 Masqué' : '👁 Visible';
+      btnHideL.title = level.hidden ? 'Rendre ce parcours visible aux visiteurs' : 'Masquer ce parcours (brouillon)';
+      btnHideL.onclick = () => { level.hidden = !level.hidden; onDataChanged(true); };
+      lHead.appendChild(btnHideL);
       lHead.appendChild(makeMoveDupDel(data.levels, li,
         () => {
           const clone = deepClone(level); clone.id = genLevelId(data); clone.label += ' (copie)';
@@ -3003,9 +3123,17 @@
         const tKey = `T:${li}:${ti}`;
         const tOpen = filterText ? true : openKeys.has(tKey);
         const tErrs = validateThemeBlocking(theme);
+        const tAutoHidden = isThemeAutoHidden(level, theme);
+        const tEffHidden = isThemeEffectivelyHidden(level, theme);
+        const visQInTheme = tEffHidden ? 0 : theme.questions.filter(q => !q.hidden).length;
+        const hidQInTheme = theme.questions.length - visQInTheme;
+        const tHiddenLabel = theme.hidden ? '🙈 Masqué' : (level.hidden ? '🙈 Parent masqué' : (tAutoHidden ? '🙈 Masqué (auto)' : ''));
 
         const tCard = document.createElement('div');
-        tCard.className = 'card theme-card' + (tOpen ? '' : ' collapsed') + (tErrs.length ? ' has-error' : '');
+        tCard.className = 'card theme-card'
+          + (tOpen ? '' : ' collapsed')
+          + (tEffHidden ? ' is-hidden' : '')
+          + (tErrs.length ? (tEffHidden ? ' has-hidden-warn' : ' has-error') : '');
         tCard.dataset.key = tKey;
 
         const tHead = document.createElement('div');
@@ -3013,9 +3141,17 @@
         tHead.innerHTML = `
           <span class="chev">▶</span>
           <span class="badge theme">${escapeHtml(theme.id)}</span>
-          <span class="badge err" data-t-err style="${tErrs.length ? '' : 'display:none'}">⚠ Icône</span>
+          ${tEffHidden ? `<span class="badge hidden-badge">${tHiddenLabel}</span>` : ''}
+          <span class="badge ${tEffHidden ? 'warn' : 'err'}" data-t-err style="${tErrs.length ? '' : 'display:none'}" title="${escapeHtml(tErrs.join(' '))}">${tEffHidden ? '⚠ Icône (masqué)' : '⚠ Icône'}</span>
           <span class="card-title">${theme.label ? renderFormattedHtml(theme.label, { preserveNewlines: false }) : '(Thème sans titre)'}</span>
-          <span class="badge">${theme.questions.length} q.</span>`;
+          <span class="badge">${visQInTheme} q.${hidQInTheme ? ` (+${hidQInTheme} masq.)` : ''}</span>`;
+        const btnHideT = document.createElement('button');
+        btnHideT.type = 'button';
+        btnHideT.className = 'sm hidden-toggle' + (theme.hidden ? ' is-on' : '');
+        btnHideT.textContent = theme.hidden ? '🙈 Masqué' : '👁 Visible';
+        btnHideT.title = theme.hidden ? 'Rendre ce thème visible aux visiteurs' : 'Masquer ce thème (brouillon)';
+        btnHideT.onclick = () => { theme.hidden = !theme.hidden; onDataChanged(true); };
+        tHead.appendChild(btnHideT);
         tHead.appendChild(makeMoveDupDel(level.themes, ti,
           () => {
             const clone = deepClone(theme); clone.id = genThemeId(data, li); clone.label += ' (copie)';
@@ -3047,9 +3183,15 @@
         tIconDiv.innerHTML = `<label>Icône (media/...)</label>`;
         tIconDiv.appendChild(buildMediaPathInput(theme.icon, 'media/icone.svg', IMAGE_EXTS, 'imageDatalist', val => {
           theme.icon = val;
-          const bad = validateThemeBlocking(theme).length > 0;
-          tCard.classList.toggle('has-error', bad);
-          const eb = tHead.querySelector('[data-t-err]'); if (eb) eb.style.display = bad ? '' : 'none';
+          const nextErrs = validateThemeBlocking(theme);
+          const bad = nextErrs.length > 0;
+          tCard.classList.toggle('has-error', bad && !tEffHidden);
+          tCard.classList.toggle('has-hidden-warn', bad && tEffHidden);
+          const eb = tHead.querySelector('[data-t-err]');
+          if (eb) {
+            eb.style.display = bad ? '' : 'none';
+            eb.title = nextErrs.join(' ');
+          }
           onDataChanged(false);
         }));
         tGrid.append(tLabelDiv, tIconDiv);
@@ -3074,14 +3216,14 @@
 
         theme.questions.forEach((q, qi) => {
           if (!matchesFilter(q)) return;
-          tBody.appendChild(buildQuestionCard(q, theme.questions, li, ti, qi));
+          tBody.appendChild(buildQuestionCard(q, theme.questions, li, ti, qi, level, theme));
         });
 
         const btnAddQ = document.createElement('button');
         btnAddQ.type = 'button'; btnAddQ.className = 'sm'; btnAddQ.textContent = '+ Ajouter une question';
         btnAddQ.onclick = () => {
           theme.questions.push({
-            id: genQuestionId(data, li), type: 'single_choice', pictogram: '', text: '',
+            id: genQuestionId(data, li), type: 'single_choice', hidden: false, pictogram: '', text: '',
             media: [], hint: null, hintMedia: [], explanation: '', explanationMedia: [],
             options: [{ id: 'a', text: '' }, { id: 'b', text: '' }], correctOptionIds: ['a']
           });
@@ -3097,7 +3239,7 @@
       const btnAddT = document.createElement('button');
       btnAddT.type = 'button'; btnAddT.className = 'sm'; btnAddT.textContent = '+ Ajouter un thème';
       btnAddT.onclick = () => {
-        level.themes.push({ id: genThemeId(data, li), label: 'Nouveau thème', description: null, icon: '', questions: [] });
+        level.themes.push({ id: genThemeId(data, li), label: 'Nouveau thème', description: null, icon: '', hidden: false, questions: [] });
         openKeys.add(`T:${li}:${level.themes.length - 1}`);
         onDataChanged(true);
       };
@@ -3111,16 +3253,21 @@
     updateStats();
   }
 
-  function buildQuestionCard(q, list, li, ti, qi) {
+  function buildQuestionCard(q, list, li, ti, qi, level, theme) {
     const qKey = `Q:${li}:${ti}:${qi}`;
     const qOpen = filterText ? true : openKeys.has(qKey);
     const errs = validateQuestionBlocking(q);
+    const parentHidden = Boolean(level?.hidden || theme?.hidden);
+    const qEffHidden = Boolean(parentHidden || q.hidden);
     const picMeta = PICTOGRAMS[q.pictogram] || PICTOGRAMS[''];
     const mediaCnt = (q.media?.length || 0) + (q.hintMedia?.length || 0) + (q.explanationMedia?.length || 0);
     const hasHint = Boolean(q.hint || (q.hintMedia && q.hintMedia.length));
 
     const card = document.createElement('div');
-    card.className = 'card q-card' + (qOpen ? '' : ' collapsed') + (errs.length ? ' has-error' : '');
+    card.className = 'card q-card'
+      + (qOpen ? '' : ' collapsed')
+      + (qEffHidden ? ' is-hidden' : '')
+      + (errs.length ? (qEffHidden ? ' has-hidden-warn' : ' has-error') : '');
     card.dataset.key = qKey;
 
     const head = document.createElement('div');
@@ -3129,12 +3276,20 @@
       <span class="chev">▶</span>
       <span class="badge">${escapeHtml(q.id)}</span>
       <span class="badge qtype">${TYPE_LABELS[q.type]}</span>
-      <span class="badge err" data-q-err style="${errs.length ? '' : 'display:none'}">⚠ Invalide</span>
+      ${qEffHidden ? `<span class="badge hidden-badge">${q.hidden ? '🙈 Masquée' : '🙈 Parent masqué'}</span>` : ''}
+      <span class="badge ${qEffHidden ? 'warn' : 'err'}" data-q-err style="${errs.length ? '' : 'display:none'}" title="${escapeHtml(errs.join(' '))}">${qEffHidden ? `⚠ Brouillon (${errs.length})` : '⚠ Invalide'}</span>
       <span class="badge" data-q-pic style="${q.pictogram ? '' : 'display:none'}" title="Pictogramme : ${escapeHtml(picMeta.label)}">${picMeta.icon}</span>
       <span class="badge" style="${mediaCnt ? '' : 'display:none'}" title="${mediaCnt} média(s) attaché(s)">🎬 ${mediaCnt}</span>
       <span class="badge" data-q-hint style="${hasHint ? 'color:var(--warn);border-color:rgba(210,153,34,.45)' : 'display:none'}" title="Contient un indice">💡</span>
       <span class="card-title">${q.text ? renderFormattedHtml(q.text, { preserveNewlines: false }) : '(Question vide)'}</span>`;
 
+    const btnHideQ = document.createElement('button');
+    btnHideQ.type = 'button';
+    btnHideQ.className = 'sm hidden-toggle' + (q.hidden ? ' is-on' : '');
+    btnHideQ.textContent = q.hidden ? '🙈 Masquée' : '👁 Visible';
+    btnHideQ.title = q.hidden ? 'Rendre cette question visible aux visiteurs' : 'Masquer cette question (brouillon)';
+    btnHideQ.onclick = () => { q.hidden = !q.hidden; onDataChanged(true); };
+    head.appendChild(btnHideQ);
     head.appendChild(makeMoveDupDel(list, qi,
       () => {
         const clone = deepClone(q); clone.id = genQuestionId(data, li);
@@ -3148,10 +3303,17 @@
     head.addEventListener('click', e => { if (!e.target.closest('button')) toggleKey(qKey, card); });
 
     const refreshValidity = () => {
-      const bad = validateQuestionBlocking(q).length > 0;
-      card.classList.toggle('has-error', bad);
+      const nextErrs = validateQuestionBlocking(q);
+      const bad = nextErrs.length > 0;
+      card.classList.toggle('has-error', bad && !qEffHidden);
+      card.classList.toggle('has-hidden-warn', bad && qEffHidden);
       const b = head.querySelector('[data-q-err]');
-      if (b) b.style.display = bad ? '' : 'none';
+      if (b) {
+        b.style.display = bad ? '' : 'none';
+        b.className = 'badge ' + (qEffHidden ? 'warn' : 'err');
+        b.textContent = qEffHidden ? `⚠ Brouillon (${nextErrs.length})` : '⚠ Invalide';
+        b.title = nextErrs.join(' ');
+      }
     };
 
     const body = document.createElement('div');
@@ -3642,10 +3804,18 @@
     const showExpl = $('chkSumExplanations').checked;
     const onlyCorrect = $('chkSumOnlyCorrect').checked;
 
-    let tTot = 0, qTot = 0;
+    let visL = 0, hidL = 0, visT = 0, hidT = 0, visQ = 0, hidQ = 0;
     (data.levels || []).forEach(l => {
-      tTot += (l.themes || []).length;
-      (l.themes || []).forEach(t => { qTot += (t.questions || []).length; });
+      if (isLevelEffectivelyHidden(l)) hidL++; else visL++;
+      (l.themes || []).forEach(t => {
+        if (isThemeEffectivelyHidden(l, t)) {
+          hidT++;
+          hidQ += (t.questions || []).length;
+        } else {
+          visT++;
+          (t.questions || []).forEach(q => { if (q.hidden) hidQ++; else visQ++; });
+        }
+      });
     });
 
     let html = `<div class="sum-meta">
@@ -3653,29 +3823,35 @@
       <span class="badge">v${escapeHtml(data.metadata.version || '1.0.0')}</span>
       <span class="badge">MAJ : ${escapeHtml(data.metadata.updatedAt || '—')}</span>
       <span class="spacer"></span>
-      <span class="badge level">${(data.levels || []).length} parcours</span>
-      <span class="badge theme">${tTot} thèmes</span>
-      <span class="badge qtype">${qTot} questions</span>
+      <span class="badge level">${visL} parcours${hidL ? ` (+${hidL} masq.)` : ''}</span>
+      <span class="badge theme">${visT} thèmes${hidT ? ` (+${hidT} masq.)` : ''}</span>
+      <span class="badge qtype">${visQ} questions${hidQ ? ` (+${hidQ} masq.)` : ''}</span>
     </div>`;
 
     (data.levels || []).forEach((lvl, li) => {
-      html += `<div class="sum-level">
+      const lvlHidden = isLevelEffectivelyHidden(lvl);
+      html += `<div class="sum-level${lvlHidden ? ' is-hidden' : ''}">
         <div class="sum-level-head">
-          <div class="sum-level-title"><span>${li + 1}. ${lvl.label ? renderFormattedHtml(lvl.label, { preserveNewlines: false }) : '(Sans titre)'}</span></div>
+          <div class="sum-level-title"><span>${li + 1}. ${lvl.label ? renderFormattedHtml(lvl.label, { preserveNewlines: false }) : '(Sans titre)'}</span>${lvlHidden ? '<span class="badge hidden-badge">🙈 Masqué</span>' : ''}</div>
           ${lvl.description ? `<div class="sum-level-desc">${renderFormattedHtml(lvl.description)}</div>` : ''}
         </div>`;
       (lvl.themes || []).forEach((thm, ti) => {
         const td = String(thm.description ?? '').trim();
-        html += `<div class="sum-theme">
-          <div class="sum-theme-title"><span>${li + 1}.${ti + 1} ${thm.label ? renderFormattedHtml(thm.label, { preserveNewlines: false }) : '(Thème sans titre)'}</span><span class="badge">${(thm.questions || []).length} q.</span></div>
+        const thmHidden = isThemeEffectivelyHidden(lvl, thm);
+        const visThmQ = thmHidden ? 0 : (thm.questions || []).filter(q => !q.hidden).length;
+        const hidThmQ = (thm.questions || []).length - visThmQ;
+        html += `<div class="sum-theme${thmHidden ? ' is-hidden' : ''}">
+          <div class="sum-theme-title"><span>${li + 1}.${ti + 1} ${thm.label ? renderFormattedHtml(thm.label, { preserveNewlines: false }) : '(Thème sans titre)'}</span>${thmHidden ? '<span class="badge hidden-badge">🙈 Masqué</span>' : ''}<span class="badge">${visThmQ} q.${hidThmQ ? ` (+${hidThmQ} masq.)` : ''}</span></div>
           ${td ? `<div class="sum-theme-desc">${renderFormattedHtml(td)}</div>` : ''}`;
 
         (thm.questions || []).forEach((q, qi) => {
+          const qHidden = isQuestionEffectivelyHidden(lvl, thm, q);
           const pic = q.pictogram && PICTOGRAMS[q.pictogram] ? `<span class="badge">${PICTOGRAMS[q.pictogram].icon} ${escapeHtml(PICTOGRAMS[q.pictogram].label)}</span>` : '';
-          html += `<div class="sum-q">
+          html += `<div class="sum-q${qHidden ? ' is-hidden' : ''}">
             <div class="sum-q-head">
               <span class="sum-q-num">Q${qi + 1}</span>
               <span class="badge qtype">${TYPE_LABELS[q.type] || q.type}</span>
+              ${qHidden ? '<span class="badge hidden-badge">🙈 Masquée</span>' : ''}
               ${pic}
               ${renderMediaBadgesHtml(q.media)}
               <span class="sum-q-text">${q.text ? renderFormattedHtml(q.text) : '(Question vide)'}</span>
@@ -3741,14 +3917,17 @@
     const showHints = $('chkSumHints').checked, showExpl = $('chkSumExplanations').checked, onlyCorrect = $('chkSumOnlyCorrect').checked;
     const lines = [`# ${data.metadata.title || 'Quiz'} (v${data.metadata.version || '1.0.0'})`, `Dernière mise à jour : ${data.metadata.updatedAt || '—'}`, ''];
     (data.levels || []).forEach((lvl, li) => {
-      lines.push(`## ${li + 1}. ${lvl.label || '(Sans titre)'}`);
+      const lvlTag = isLevelEffectivelyHidden(lvl) ? '[Masqué] ' : '';
+      lines.push(`## ${li + 1}. ${lvlTag}${lvl.label || '(Sans titre)'}`);
       if (lvl.description) lines.push(lvl.description);
       lines.push('');
       (lvl.themes || []).forEach((thm, ti) => {
-        lines.push(`### ${li + 1}.${ti + 1} ${thm.label || '(Thème sans titre)'}`);
+        const thmTag = isThemeEffectivelyHidden(lvl, thm) ? '[Masqué] ' : '';
+        lines.push(`### ${li + 1}.${ti + 1} ${thmTag}${thm.label || '(Thème sans titre)'}`);
         if (thm.description && String(thm.description).trim()) lines.push(String(thm.description).trim());
         (thm.questions || []).forEach((q, qi) => {
-          lines.push(`- **Q${qi + 1}** (${q.type}) : ${q.text || '(Question vide)'}`);
+          const qTag = isQuestionEffectivelyHidden(lvl, thm, q) ? '[Masquée] ' : '';
+          lines.push(`- **Q${qi + 1}** ${qTag}(${q.type}) : ${q.text || '(Question vide)'}`);
           if (q.type === 'matching') {
             (q.leftItems || []).forEach(l => {
               const r = (q.rightItems || []).find(x => x.id === (q.correctPairs || {})[l.id]);
@@ -3846,7 +4025,7 @@
 
   // Parcours, déplier/replier, recherche, formatage
   $('btnAddLevel').onclick = () => {
-    data.levels.push({ id: genLevelId(data), label: 'Nouveau parcours', description: '', themes: [] });
+    data.levels.push({ id: genLevelId(data), label: 'Nouveau parcours', description: '', hidden: false, themes: [] });
     openKeys.add(`L:${data.levels.length - 1}`);
     onDataChanged(true);
   };

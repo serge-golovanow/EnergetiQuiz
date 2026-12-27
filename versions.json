@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.1",
-  "latestVersionCode": 101001,
+  "latest": "1.1.2",
+  "latestVersionCode": 101002,
   "versions": [
+    {
+      "versionCode": 101002,
+      "versionName": "1.1.2",
+      "releasedAt": "2026-12-27T11:10:05+01:00",
+      "apkFileName": "EnergetiQuiz-v1.1.2-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.2/EnergetiQuiz-v1.1.2-release.apk",
+      "sizeBytes": 15497760,
+      "sha256": "e1dcaad124a7a3b96c12a1b13749a66e539696ca525013a6ff460ef118b52af2",
+      "releaseNotes": "Agrandissement dynamique du lecteur vidéo en pleine largeur pendant la lecture (ratio réel, hauteur plafonnée à la largeur en portrait, retour à la taille réduite en fin de vidéo), contrôle unifié du volume dans les lecteurs vidéo et audio synchronisé avec les boutons physiques (AudioManager) avec plafond configurable de 50 % à 100 % (75 % par défaut) dans Mode kiosque, réglage du délai système de mise en veille de l'écran (10 à 30 min par pas de 5 min) en remplacement du maintien d'écran permanent, refonte du panneau Administrateur (mode dense par défaut avec descriptions (i) dépliables, barre d'accès rapide fixe adaptative, statuts catalogue et mise à jour APK à l'ouverture, délais d'inactivité Admin affinés), gestion des éléments masqués (hidden) et suivi des indices consultés aux bilans, ainsi que formatage harmonisé des progressions de téléchargement et d'extraction."
+    },
     {
       "versionCode": 101001,
       "versionName": "1.1.1",
