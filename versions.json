@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.2",
-  "latestVersionCode": 101002,
+  "latest": "1.1.3",
+  "latestVersionCode": 101003,
   "versions": [
+    {
+      "versionCode": 101003,
+      "versionName": "1.1.3",
+      "releasedAt": "2026-12-29T22:13:50+01:00",
+      "apkFileName": "EnergetiQuiz-v1.1.3-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.3/EnergetiQuiz-v1.1.3-release.apk",
+      "sizeBytes": 15546916,
+      "sha256": "95af3c45adeea3ba64d0426bd3b5bfa7af92ba4eff24c1647b7516cb1469643c",
+      "releaseNotes": "12 badges de succès cumulatifs (Or, Vert, Bleu, Orange) aux bilans, en correction animateur et mémorisés sur les cartes de parcours (avec suivi des consultations PDF, vidéo/audio et zoom d'images), score partiel (0,5 pt) sur les réponses finales au moins à moitié justes (pastille ambre ½ et onglet Partielles en correction animateur), progression des parcours calculée sur les questions répondues, contrôle de la luminosité d'écran (10 à 100 % par pas de 5 %, mode Auto conditionné au capteur et aux autorisations système, plage de confort 25–75 %), indicateur de batterie intégré, taille de texte simplifiée sur 3 niveaux adaptés à l'écran, sous-titres audio permanents agrandis, plancher audio de 25 % au lancement d'un média, et panneau Administrateur réorganisé en 4 sections (Quiz, Appli, Questionnaires, Mise à jour) avec mises à jour questionnaires strictement sur montée de version."
+    },
     {
       "versionCode": 101002,
       "versionName": "1.1.2",

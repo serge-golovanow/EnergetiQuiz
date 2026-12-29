@@ -19,7 +19,7 @@ Ce dépôt public centralise :
       <sub><b>Scanner sur une nouvelle tablette</b></sub>
     </td>
     <td>
-      <p><b>Dernière version publiée : v1.1.2</b></p>
+      <p><b>Dernière version publiée : v1.1.3</b></p>
       <p>
         Scannez le QR code ci-contre avec l'appareil photo d'une tablette Android pour télécharger directement le dernier APK signé :
       </p>
@@ -28,7 +28,7 @@ Ce dépôt public centralise :
           <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/latest/download/EnergetiQuiz-latest.apk">EnergetiQuiz-latest.apk</a>
         </li>
         <li><b>Archive versionnée actuelle</b> :<br />
-          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.2/EnergetiQuiz-v1.1.2-release.apk">EnergetiQuiz-v1.1.2-release.apk</a>
+          <a href="https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.3/EnergetiQuiz-v1.1.3-release.apk">EnergetiQuiz-v1.1.3-release.apk</a>
         </li>
       </ul>
       <p><sub>Android 7.0 (API 24) minimum. Les mises à jour ultérieures peuvent ensuite être lancées directement depuis le mode Administrateur de l'application (via GitHub ou clé USB).</sub></p>
@@ -50,9 +50,9 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
 **EnergetiQuiz** accompagne les groupes scolaires et les visiteurs tout au long de leur découverte de l'espace d'exposition :
 
 - **100 % autonome hors-ligne** : les questionnaires et tous leurs médias sont embarqués ou stockés localement sur la tablette.
-- **Médias riches, lecteur dynamique et volume unifié** : prise en charge des **images** (SVG, PNG, JPEG, WebP), **GIF animés**, **vidéos** (`.mp4`, `.webm`, `.mkv`, `.mov`, `.m4v`), **commentaires audio** (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.opus`, `.aac`), **documents PDF** (aperçu ciblé par page et visionneuse plein écran avec zoom et pagination) et **sous-titres WebVTT** (gras, italique, souligné, réajustement automatique sur 2 lignes). Plusieurs médias peuvent être associés à une même question ou explication via des onglets, avec **agrandissement dynamique en pleine largeur** pendant la lecture vidéo (hauteur plafonnée à la largeur en portrait, retour à la taille compacte en fin de lecture), **contrôle du volume synchronisé avec les boutons physiques (`AudioManager`)**, lecture/pause par appui simple et plein écran avec rotation par double appui.
-- **Ergonomie tablette & accessibilité** : affichage immersif plein écran, **thème clair (`#F7F7F7`) et thème sombre (`#080808`)** persistés au choix depuis l'accueil, police **EDF2020**, adaptation de la taille du texte (`A-`, `A`, `A+`, `A++`), grandes zones tactiles, mise en forme enrichie du texte (`**gras**`, `*italique*`, `__souligné__`) et zoom plein écran par pincement.
-- **Bibliothèque multi-packs & parcours progressifs** : plusieurs questionnaires peuvent être installés et activés simultanément (sélecteur automatique sur l'accueil au-delà d'un pack actif). Chaque questionnaire propose un ou plusieurs parcours adaptés au public, composés de thèmes réalisables dans l'ordre de la visite (ou lancés directement en mode mono-thème sans tableau de bord intermédiaire), avec sauvegarde/reprise de la progression et possibilité de masquer temporairement des parcours, thèmes ou questions (`hidden`).
+- **Médias riches, lecteur dynamique et volume unifié** : prise en charge des **images** (SVG, PNG, JPEG, WebP), **GIF animés**, **vidéos** (`.mp4`, `.webm`, `.mkv`, `.mov`, `.m4v`), **commentaires audio** (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.opus`, `.aac`), **documents PDF** (aperçu ciblé par page et visionneuse plein écran avec zoom et pagination) et **sous-titres WebVTT** (gras, italique, souligné, réajustement automatique sur 2 lignes, **carte de sous-titres audio permanente agrandie**). Plusieurs médias peuvent être associés à une même question ou explication via des onglets, avec **agrandissement dynamique en pleine largeur** pendant la lecture vidéo (hauteur plafonnée à la largeur en portrait, retour à la taille compacte en fin de lecture), **contrôle du volume synchronisé avec les boutons physiques (`AudioManager`)** (plancher de `25 %` et plafond configurable au lancement d'un média), lecture/pause par appui simple et plein écran avec rotation par double appui.
+- **Ergonomie tablette, confort d'affichage & accessibilité** : affichage immersif plein écran, **thème clair (`#F7F7F7`)** (avec **thème sombre `#080808` optionnel** activable en mode Administrateur), police **EDF2020**, **contrôle intégré de la luminosité d'écran** (`10 %` à `100 %` par pas de `5 %`, mode *Auto* conditionné au capteur et aux autorisations système, plage de confort `25–75 %`), **indicateur de batterie intégré** (5 niveaux + temps restant estimé), **taille du texte toujours disponible sur 3 niveaux adaptés à l'écran** (`A / A+ / A++` sur tablette, `A- / A / A+` sur téléphone), grandes zones tactiles, mise en forme enrichie du texte (`**gras**`, `*italique*`, `__souligné__`) et zoom plein écran par pincement.
+- **Bibliothèque multi-packs & parcours progressifs** : plusieurs questionnaires peuvent être installés et activés simultanément (sélecteur automatique sur l'accueil au-delà d'un pack actif). Chaque questionnaire propose un ou plusieurs parcours adaptés au public, composés de thèmes réalisables dans l'ordre souhaité (ou lancés directement en mode mono-thème sans tableau de bord intermédiaire), avec **progression calculée sur les questions répondues**, sauvegarde/reprise automatique et possibilité de masquer temporairement des parcours, thèmes ou questions (`hidden`).
 - **Types de questions variés** :
   - **Choix unique** (`single_choice`) et **choix multiple** (`multiple_choice`) ;
   - **Relier les paires** (`matching`) par glisser-déposer au doigt ou par tap avec tracé vectoriel coloré et déliaison rapide (`×`) ;
@@ -64,16 +64,17 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
   - Pictogrammes *« Dans l'exposition »* / *« Connaissances personnelles »* ;
   - **Indices facultatifs** (texte et/ou média) affichables à la demande ;
   - **Correction après validation** configurable selon 4 modes : *Aucune correction immédiate* (défaut), *Correction immédiate*, *Réessai si erreur (sans solution)* ou *Réessai si erreur (avec correction)*, avec nombre maximal de réessais (`1`, `2`, `3` ou `Illimité`) et **guidage partiel optionnel** avant réessai sur les questions complexes.
-- **Bilans et correction animateur** : bilan de thème avec encouragement et pastilles par question, bilan global pondéré, **suivi des erreurs corrigées après réessai** et des **indices consultés** (mentions dédiées et marqueurs sur les pastilles aux bilans, filtres contextuels *Erreurs* / *Corrigées* / *Indices* dans l'écran de correction animateur, et historique des essais erronés avant la réponse finale), et réouverture du dernier bilan clôturé depuis l'accueil.
-- **Mode kiosque (2 niveaux), mise en veille & plafond sonore** :
-  - **Niveau 1** : épinglage d'écran Android et définition d'EnergetiQuiz comme écran d'accueil par défaut ;
-  - **Niveau 2 (Device Owner / Lock Task)** : verrouillage inviolable sans code PIN système, avec guide ADB intégré dans le panneau administrateur et suspension automatique temporaire lors d'un import de fichier ou d'une mise à jour APK ;
-  - **Délai système de mise en veille de l'écran** configurable directement dans le panneau (`10` à `30 min` par pas de `5 min`, silencieux en Device Owner ou via autorisation système en Niveau 1) ;
-  - **Volume maximal de la tablette** plafonnable de `50 %` à `100 %` par pas de `5 %` (`75 %` par défaut) dans toute l'application et sur les boutons physiques, avec bridage automatique au lancement d'un média sans jamais augmenter un volume inférieur.
+- **Badges de succès, score partiel & correction animateur** :
+  - **12 badges de succès cumulatifs** (Or, Vert, Bleu, Orange) aux bilans de thème et de parcours, avec suivi des consultations multimédias (PDF, vidéo/audio, zoom d'images), cumul Parcours + Thèmes en multi-thèmes, affichage compact en correction animateur et mémorisation sur les cartes de parcours à l'accueil (activable/désactivable en mode Administrateur) ;
+  - **Score partiel (`0,5 pt`)** optionnel sur les réponses finales au moins à moitié justes, matérialisé par une pastille ambre `½` aux bilans et un onglet *Partielles* en correction animateur ;
+  - Bilan de thème, bilan global pondéré, suivi des erreurs corrigées après réessai et des indices consultés (filtres *Erreurs* / *Partielles* / *Corrigées* / *Indices* et historique des essais erronés dans la correction animateur) et réouverture du dernier bilan clôturé depuis l'accueil.
+- **Paramètres application, mode kiosque (2 niveaux) & matériel** :
+  - **Luminosité d'écran** (`10 %` à `100 %` / mode *Auto*), **volume maximal** plafonnable de `50 %` à `100 %` (`75 %` par défaut, plancher `25 %` au lancement d'un média) et **délai système de mise en veille** (`10` à `30 min` par pas de `5 min`) ;
+  - **Écran d'accueil par défaut** et **verrouillage de la tablette en 2 niveaux** : **Niveau 1** (épinglage d'écran Android) et **Niveau 2 (Device Owner / Lock Task)** inviolable sans code PIN système, avec guide ADB intégré et suspension automatique temporaire lors d'un import de fichier ou d'une mise à jour APK.
 - **Mode Administrateur sécurisé (code PIN)** :
-  - Interface dense par défaut avec **descriptions `(i)` dépliables** (mode complet via *Afficher les infos*), **barre d'accès rapide fixe adaptative** et statuts en ligne (catalogue et mise à jour APK) vérifiés dès l'ouverture ;
-  - Réglage complet de la correction après validation, de la navigation entre questions, du mélange des questions/réponses, de l'autorisation du thème sombre et de la taille de police, du mode kiosque et du délai d'inactivité (1 à 30 min pour les visiteurs ; délais Admin dédiés de 1 min sur le PIN, 2 min sur le panneau et 5 min lorsqu'une modale ou un téléchargement APK est en cours) ;
-  - **Catalogue en ligne (`quizzes.json`)**, **scan de QR code (URL HTTPS)**, **clé USB** ou **archive `.zip` locale**, avec téléchargements résumables, progression harmonisée en `Mo` du téléchargement et de l'extraction ZIP, vérification intégrale du JSON et des médias, et arborescence dépliable des parcours/thèmes ;
+  - Organisé en **4 sections** (*Quiz*, *Appli*, *Questionnaires*, *Mise à jour*) avec **barre d'accès rapide fixe**, mode dense par défaut avec **descriptions `(i)` dépliables** (mode complet via *Afficher les infos*), indicateur de batterie et statuts en ligne (catalogue et mise à jour APK) vérifiés dès l'ouverture ;
+  - Réglage complet des **Réglages quiz** (navigation, correction après validation, réessais, guidage partiel, score partiel, badges de succès, mélange des questions/réponses, délai d'inactivité) et des **Paramètres application** (thème sombre optionnel, luminosité, volume max, mise en veille, écran d'accueil, verrouillage) ; délais d'inactivité Admin dédiés (1 min sur le PIN, 2 min sur le panneau et 5 min lorsqu'une modale ou un téléchargement APK est actif) ;
+  - **Questionnaires & imports unifiés** : **catalogue en ligne (`quizzes.json`)** avec signalement des mises à jour sur montée de version, **scan de QR code (URL HTTPS)**, **clé USB** ou **archive `.zip` locale**, téléchargements résumables, progression harmonisée en `Mo`, validation intégrale du JSON et des médias, et arborescence dépliable des parcours/thèmes ;
   - Mise à jour de l'application depuis **GitHub Releases** (contrôle taille + SHA-256 + signature cryptographique, progression annulable, nouveautés cumulées et historique des versions) ou **hors-ligne par APK sur clé USB**, en conservant toujours les questionnaires installés.
 
 ---
@@ -92,21 +93,21 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
   <tr>
     <td align="center" width="50%">
       <img src="screenshots/01_accueil.png" alt="Écran d'accueil" width="340" /><br />
-      <sub><b>1. Accueil</b><br />Choix du parcours, thème clair/sombre &amp; taille du texte</sub>
+      <sub><b>1. Accueil</b><br />Choix du parcours, batterie, luminosité &amp; taille du texte</sub>
     </td>
     <td align="center" width="50%">
       <img src="screenshots/02_tableau_de_bord.png" alt="Tableau de bord d'un parcours" width="340" /><br />
-      <sub><b>2. Tableau de bord</b><br />Suivi des thèmes (terminé, en cours, à faire)</sub>
+      <sub><b>2. Tableau de bord</b><br />Progression par questions, thèmes et badges obtenus</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="screenshots/03_question_qcm_video.png" alt="QCM choix unique avec vidéo sous-titrée" width="340" /><br />
-      <sub><b>3. QCM &amp; vidéo sous-titrée</b><br />Lecteur WebVTT et onglets multimédias</sub>
+      <sub><b>3. QCM &amp; vidéo sous-titrée</b><br />Agrandissement dynamique, WebVTT, volume et onglets multimédias</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/04_question_qcm_audio.png" alt="QCM choix multiple avec audio sous-titré en thème sombre" width="340" /><br />
-      <sub><b>4. Choix multiple &amp; audio</b><br />Audio sous-titré <i>(thème sombre)</i></sub>
+      <img src="screenshots/04_question_qcm_audio.png" alt="QCM choix multiple avec audio sous-titré" width="340" /><br />
+      <sub><b>4. Choix multiple &amp; audio</b><br />Sous-titres permanents agrandis et contrôle du volume</sub>
     </td>
   </tr>
   <tr>
@@ -115,8 +116,8 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
       <sub><b>5. Relier les paires</b><br />Schéma SVG, liaisons colorées et déliaison individuelle</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/06_question_ordonner.png" alt="Question Remettre dans l'ordre avec GIF animé en thème sombre" width="340" /><br />
-      <sub><b>6. Remettre dans l'ordre</b><br />GIF animé et classement <i>(thème sombre)</i></sub>
+      <img src="screenshots/06_question_ordonner.png" alt="Question Remettre dans l'ordre avec GIF animé" width="340" /><br />
+      <sub><b>6. Remettre dans l'ordre</b><br />GIF animé et classement par flèches ou glisser-déposer</sub>
     </td>
   </tr>
   <tr>
@@ -125,8 +126,8 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
       <sub><b>7. Placer en catégories</b><br />Carte PDF, glisser-déposer et sélection rapide</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/08_question_texte_a_trous.png" alt="Question Texte à trous avec indice SVG en thème sombre" width="340" /><br />
-      <sub><b>8. Texte à trous &amp; indice</b><br />Indice SVG déplié et intrus <i>(thème sombre)</i></sub>
+      <img src="screenshots/08_question_texte_a_trous.png" alt="Question Texte à trous avec indice SVG" width="340" /><br />
+      <sub><b>8. Texte à trous &amp; indice</b><br />Indice SVG déplié et gestion des intrus</sub>
     </td>
   </tr>
   <tr>
@@ -141,28 +142,28 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/10_bilan_theme.png" alt="Bilan de fin de thème avec suivi des réponses corrigées" width="340" /><br />
-      <sub><b>11. Bilan de thème</b><br />Score, pastilles par question et indication des erreurs corrigées</sub>
+      <img src="screenshots/10_bilan_theme.png" alt="Bilan de fin de thème avec badges et score partiel" width="340" /><br />
+      <sub><b>11. Bilan de thème</b><br />Score partiel (<code>0,5 pt</code>), badges de succès et pastilles (<code>½</code>, indice, corrigée)</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/11_bilan_parcours.png" alt="Bilan final du parcours en thème sombre" width="340" /><br />
-      <sub><b>12. Bilan du parcours</b><br />Score global, détail par thème et erreurs corrigées <i>(thème sombre)</i></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/12_correction_animateur.png" alt="Correction animateur avec filtre Corrigées et historique des essais" width="340" /><br />
-      <sub><b>13. Correction animateur</b><br />Filtres Erreurs / Corrigées / Toutes et détail des essais erronés</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/13_mode_admin.png" alt="Mode Administrateur v1.1.1 : correction après validation et navigation" width="340" /><br />
-      <sub><b>14. Mode Administrateur</b><br />Correction après validation (4 modes), réessais et navigation</sub>
+      <img src="screenshots/11_bilan_parcours.png" alt="Bilan final du parcours avec cumul des badges" width="340" /><br />
+      <sub><b>12. Bilan du parcours</b><br />Score global, cumul des badges multi-thèmes et détail par thème</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/16_mode_kiosque_admin.png" alt="Mode kiosque et verrouillage tablette en thème sombre" width="340" /><br />
-      <sub><b>15. Mode kiosque &amp; verrouillage</b><br />Niveaux 1 &amp; 2 (Device Owner), écran allumé et guide ADB <i>(thème sombre)</i></sub>
+      <img src="screenshots/12_correction_animateur.png" alt="Correction animateur avec badges et filtres contextuels" width="340" /><br />
+      <sub><b>13. Correction animateur</b><br />Étiquettes de badges et filtres Erreurs / Partielles / Corrigées / Indices</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/13_mode_admin.png" alt="Mode Administrateur en 4 sections : Réglages quiz" width="340" /><br />
+      <sub><b>14. Mode Administrateur</b><br />4 sections (<code>Quiz</code>, <code>Appli</code>, <code>Questionnaires</code>, <code>Mise à jour</code>) et réglages quiz</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/16_mode_kiosque_admin.png" alt="Paramètres application : luminosité, volume, veille et verrouillage" width="340" /><br />
+      <sub><b>15. Paramètres application</b><br />Luminosité, volume max, mise en veille, écran d'accueil et verrouillage</sub>
     </td>
     <td align="center" width="50%">
       <img src="screenshots/14_catalogue_en_ligne.png" alt="Catalogue des questionnaires en ligne" width="340" /><br />
@@ -177,6 +178,7 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
 
 | Version | `versionCode` | Date | Téléchargement | Nouveautés et évolutions |
 | :---: | :---: | :---: | :---: | :--- |
+| **1.1.3** | `101003` | 29/12/2026 | [APK v1.1.3](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.3/EnergetiQuiz-v1.1.3-release.apk) | **12 badges de succès cumulatifs** (Or, Vert, Bleu, Orange) aux bilans, en correction animateur et mémorisés sur les cartes de parcours à l'accueil, avec suivi des consultations multimédias (PDF, vidéo/audio, zoom d'images) et cumul Parcours + Thèmes en multi-thèmes ; **score partiel (`0,5 pt`)** optionnel sur les réponses finales au moins à moitié justes (pastille ambre `½` et onglet *Partielles* en correction animateur) ; **progression des parcours calculée sur les questions répondues** ; **contrôle intégré de la luminosité d'écran** (`10 %` à `100 %` par pas de `5 %`, mode *Auto* conditionné au capteur et aux autorisations système, plage de confort `25–75 %`) ; **indicateur de batterie intégré** (accueil, PIN et panneau Admin) ; **taille de texte simplifiée sur 3 niveaux adaptés à l'écran** (`A / A+ / A++` sur tablette, `A- / A / A+` sur téléphone) toujours accessible ; **sous-titres audio permanents agrandis** et **plancher audio de `25 %`** au lancement d'un média ; **panneau Administrateur réorganisé en 4 sections** (*Quiz*, *Appli*, *Questionnaires*, *Mise à jour*) et mises à jour de questionnaires signalées strictement sur montée de version. |
 | **1.1.2** | `101002` | 27/12/2026 | [APK v1.1.2](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.2/EnergetiQuiz-v1.1.2-release.apk) | **Agrandissement dynamique du lecteur vidéo** en pleine largeur pendant la lecture (ratio réel, hauteur plafonnée à la largeur en portrait, retour à la taille réduite en fin de vidéo tout en gardant la question accessible) ; **contrôle unifié du volume (`AudioManager`)** dans les lecteurs vidéo (inline/plein écran) et audio, synchronisé avec les boutons physiques, avec **plafond configurable** (`50 %` à `100 %` par pas de `5 %`, défaut `75 %`) dans *Mode kiosque* et bridage au lancement d'un média sans jamais augmenter un volume inférieur ; **délai système de mise en veille de l'écran** configurable (`10` à `30 min` par pas de `5 min`, en remplacement du maintien d'écran permanent) ; **refonte du panneau Administrateur** (mode dense par défaut avec descriptions `(i)` dépliables, barre d'accès rapide fixe adaptative, statuts catalogue et mise à jour APK à l'ouverture, délais d'inactivité Admin affinés à 1/2/5 min) ; **éléments masqués (`hidden`)** dans `quiz.json` et l'éditeur JSON ; **suivi des indices consultés** aux bilans et filtre *Indices* dans la correction animateur ; progressions de téléchargement et d'extraction harmonisées en `Mo`. |
 | **1.1.1** | `101001` | 26/12/2026 | [APK v1.1.1](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.1/EnergetiQuiz-v1.1.1-release.apk) | **Correction après validation (4 modes)** avec réessais configurables (`1`, `2`, `3` ou `Illimité`), guidage partiel optionnel avant réessai sur questions complexes et suivi animateur des erreurs corrigées (badges aux bilans, pastille orange, filtre contextuel *Corrigées* et affichage des essais erronés) ; **navigation entre questions** selon 3 modes (*Ordre imposé*, *Passer et revenir* par défaut avec bouton « Plus tard » et pastilles cliquables, *Navigation libre*) avec conservation des brouillons ; **mode kiosque à 2 niveaux** (épinglage Android + *Device Owner* inviolable avec guide ADB intégré et suspension automatique pour imports/mises à jour) et maintien de l'écran allumé ; **formats médias étendus** (`.mkv`, `.mov`, `.m4v`, `.opus`, `.aac`) avec avertissements codecs dans l'éditeur JSON ; icône d'application recentrée et taille de l'APK release divisée par deux (~15,4 Mo). |
 | **1.1.0** | `101000` | 26/12/2026 | [APK v1.1.0](https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.0/EnergetiQuiz-v1.1.0-release.apk) | Prise en charge complète des médias (vidéo, audio, PDF, GIF animés et sous-titres WebVTT avec mise en forme, réajustement sur 2 lignes, lecture/pause par appui simple et plein écran par double appui avec rotation), bibliothèque multi-packs unifiée avec catalogue en ligne (`quizzes.json`), téléchargements résumables avec suspension/suppression des fichiers temporaires et progression détaillée de l'extraction ZIP, thèmes clair (`#F7F7F7`) et sombre (`#080808`) persistés avec nouveau logo et écran de démarrage, ergonomie améliorée des questions « Relier les paires », et panneau administrateur enrichi (liste dépliable des parcours/thèmes par questionnaire, autorisation du thème sombre et de la taille de police, correction immédiate désactivée par défaut, PIN fixe et timer de retour sécurisé à l'accueil avec reprise des opérations en cours). |
