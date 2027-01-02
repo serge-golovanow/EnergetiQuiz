@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.3",
-  "latestVersionCode": 101003,
+  "latest": "1.1.4",
+  "latestVersionCode": 101004,
   "versions": [
+    {
+      "versionCode": 101004,
+      "versionName": "1.1.4",
+      "releasedAt": "2027-01-02T12:35:06+01:00",
+      "apkFileName": "EnergetiQuiz-v1.1.4-release.apk",
+      "apkUrl": "https://github.com/serge-golovanow/EnergetiQuiz/releases/download/1.1.4/EnergetiQuiz-v1.1.4-release.apk",
+      "sizeBytes": 15563296,
+      "sha256": "1ef74f3b78c0e2f948861b6bf4a0f0e8455b721aece46c5860d6533968b798ef",
+      "releaseNotes": "Réessai imposé immédiat avec temporisation de 5 s et réponses directement éditables, séparation dans le panneau Administrateur entre réessai sur erreur et affichage des bonnes réponses (avec nouveau mode « Jamais (masquées) » y compris dans le détail du bilan), jauge segmentée des résultats (1er coup, après réessai, 0,5 pt, erreur) sur l'accueil, le quiz, le tableau de bord et les bilans, progression et bilans mémorisés indépendamment par parcours (réouverture directe ou redémarrage ciblé), refonte des bilans de thème et de parcours avec médailles Parcours mises en valeur, seuils de badges affinés, icônes de parcours (level.icon, avec prise en charge dans l'éditeur JSON), accueil dédié aux questionnaires à parcours unique (affichage direct des thèmes ou carte de démarrage en mono-thème), saisie discrète du PIN Administrateur sans mise en valeur des touches appuyées, retour de mise à jour de questionnaire intégré directement sur sa carte dans la section Questionnaires sans retour en haut du panneau, conservation du menu d'alimentation (bouton Power) en mode kiosque Device Owner Niveau 2, et gestion discrète des PDF indisponibles sur l'appareil."
+    },
     {
       "versionCode": 101003,
       "versionName": "1.1.3",

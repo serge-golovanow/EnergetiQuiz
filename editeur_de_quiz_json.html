@@ -1515,6 +1515,9 @@
     if (!data || !Array.isArray(data.levels)) return refs;
     data.levels.forEach((l, li) => {
       const lKey = `L:${li}`;
+      if (l.icon && l.icon.trim()) {
+        refs.push({ path: l.icon.trim(), label: `${stripFormatting(l.label || l.id)} (icône)`, keys: [lKey] });
+      }
       (l.themes || []).forEach((t, ti) => {
         const tKey = `T:${li}:${ti}`;
         if (t.icon && t.icon.trim()) {
@@ -1587,6 +1590,7 @@
           id: 'level_1',
           label: 'Parcours 1 — **Découverte**',
           description: 'Exemple regroupant les 6 types de questions, les médias dans `media/` et le formatage *inline* (**gras**, *italique*, __souligné__).',
+          icon: '',
           themes: [
             {
               id: 'theme_l1_1',
@@ -1817,6 +1821,7 @@
       if (!l.id) l.id = `level_${li + 1}`;
       l.label = String(l.label ?? '');
       l.description = String(l.description ?? '');
+      l.icon = l.icon ? normalizeLegacyPath(l.icon) : '';
       l.hidden = Boolean(l.hidden);
       delete l.internalTag;
       if (!Array.isArray(l.themes)) l.themes = [];
@@ -1945,6 +1950,7 @@
 
     (out.levels || []).forEach(l => {
       if (l.hidden) l.hidden = true; else delete l.hidden;
+      if (!l.icon || !String(l.icon).trim()) delete l.icon;
       (l.themes || []).forEach(t => {
         if (t.hidden) t.hidden = true; else delete t.hidden;
         if (!t.description || !String(t.description).trim()) delete t.description;
@@ -2001,6 +2007,19 @@
     if (att.page !== undefined && att.page !== null && att.page !== '') {
       const n = Number(att.page);
       if (!Number.isInteger(n) || n < 1) errors.push(`${label} : "page" doit être un entier >= 1.`);
+    }
+    return errors;
+  }
+
+  function validateLevelBlocking(l) {
+    const errors = [];
+    const checkExists = mediaFolderMode !== 'none';
+    if (l.icon && String(l.icon).trim()) {
+      const ic = String(l.icon).trim();
+      const ext = getExt(ic);
+      if (!isSafeRelativePath(ic)) errors.push(`Icône "${ic}" : chemin relatif sûr requis.`);
+      else if (!IMAGE_EXTS.has(ext)) errors.push(`Icône "${ic}" : format image requis (png, jpg, jpeg, webp, svg, gif).`);
+      else if (checkExists && !localMedia.has(ic)) errors.push(`Icône "${ic}" introuvable dans media/.`);
     }
     return errors;
   }
@@ -2181,6 +2200,11 @@
     let hasAnyHiddenFlag = false;
     levels.forEach((l, li) => {
       if (l.hidden) hasAnyHiddenFlag = true;
+      const levelHidden = isLevelEffectivelyHidden(l);
+      if (!levelHidden) {
+        const lErrs = validateLevelBlocking(l);
+        if (lErrs.length) issues.push({ id: l.id, kind: 'Parcours', keys: [`L:${li}`], errors: lErrs });
+      }
       (l.themes || []).forEach((t, ti) => {
         if (t.hidden) hasAnyHiddenFlag = true;
         const themeHidden = isThemeEffectivelyHidden(l, t);
@@ -2211,6 +2235,7 @@
   function countHiddenZoneWarnings(d) {
     let count = 0;
     (d.levels || []).forEach(l => {
+      if (isLevelEffectivelyHidden(l) && validateLevelBlocking(l).length > 0) count++;
       (l.themes || []).forEach(t => {
         if (isThemeEffectivelyHidden(l, t) && validateThemeBlocking(t).length > 0) count++;
         (t.questions || []).forEach(q => {
@@ -3062,13 +3087,17 @@
       if (!matchesFilter(level)) return;
       const lKey = `L:${li}`;
       const isOpen = filterText ? true : openKeys.has(lKey);
+      const lErrs = validateLevelBlocking(level);
       const lAutoHidden = isLevelAutoHidden(level);
       const lEffHidden = isLevelEffectivelyHidden(level);
       const visThemesInLevel = level.themes.filter(t => !isThemeEffectivelyHidden(level, t)).length;
       const hidThemesInLevel = level.themes.length - visThemesInLevel;
 
       const lCard = document.createElement('div');
-      lCard.className = 'card level-card' + (isOpen ? '' : ' collapsed') + (lEffHidden ? ' is-hidden' : '');
+      lCard.className = 'card level-card'
+        + (isOpen ? '' : ' collapsed')
+        + (lEffHidden ? ' is-hidden' : '')
+        + (lErrs.length ? (lEffHidden ? ' has-hidden-warn' : ' has-error') : '');
       lCard.dataset.key = lKey;
 
       const lHead = document.createElement('div');
@@ -3077,6 +3106,7 @@
         <span class="chev">▶</span>
         <span class="badge level">${escapeHtml(level.id)}</span>
         ${lEffHidden ? `<span class="badge hidden-badge">${level.hidden ? '🙈 Masqué' : '🙈 Masqué (auto)'}</span>` : ''}
+        <span class="badge ${lEffHidden ? 'warn' : 'err'}" data-l-err style="${lErrs.length ? '' : 'display:none'}" title="${escapeHtml(lErrs.join(' '))}">${lEffHidden ? '⚠ Icône (masqué)' : '⚠ Icône'}</span>
         <span class="card-title">${level.label ? renderFormattedHtml(level.label, { preserveNewlines: false }) : '(Sans titre)'}</span>
         <span class="badge">${visThemesInLevel} th.${hidThemesInLevel ? ` (+${hidThemesInLevel} masq.)` : ''}</span>`;
       const btnHideL = document.createElement('button');
@@ -3101,6 +3131,8 @@
       const lBody = document.createElement('div');
       lBody.className = 'card-body';
 
+      const lGrid = document.createElement('div');
+      lGrid.className = 'grid g2';
       const lLabelWrap = document.createElement('div');
       lLabelWrap.innerHTML = `<label>Intitulé du parcours</label><input type="text" value="${escapeHtml(level.label)}">`;
       const lLabelInput = lLabelWrap.querySelector('input');
@@ -3111,12 +3143,29 @@
       });
       attachFormatSupport(lLabelInput, lLabelWrap);
 
+      const lIconDiv = document.createElement('div');
+      lIconDiv.innerHTML = `<label>Icône (media/...)</label>`;
+      lIconDiv.appendChild(buildMediaPathInput(level.icon, 'media/icone.svg', IMAGE_EXTS, 'imageDatalist', val => {
+        level.icon = val;
+        const nextErrs = validateLevelBlocking(level);
+        const bad = nextErrs.length > 0;
+        lCard.classList.toggle('has-error', bad && !lEffHidden);
+        lCard.classList.toggle('has-hidden-warn', bad && lEffHidden);
+        const eb = lHead.querySelector('[data-l-err]');
+        if (eb) {
+          eb.style.display = bad ? '' : 'none';
+          eb.title = nextErrs.join(' ');
+        }
+        onDataChanged(false);
+      }));
+      lGrid.append(lLabelWrap, lIconDiv);
+
       const lDescWrap = document.createElement('div');
       lDescWrap.innerHTML = `<label>Description</label><textarea>${escapeHtml(level.description)}</textarea>`;
       const lDescTa = lDescWrap.querySelector('textarea');
       lDescTa.addEventListener('input', e => { level.description = e.target.value; onDataChanged(false); });
       attachFormatSupport(lDescTa, lDescWrap);
-      lBody.append(lLabelWrap, lDescWrap);
+      lBody.append(lGrid, lDescWrap);
 
       level.themes.forEach((theme, ti) => {
         if (!matchesFilter(theme)) return;
@@ -4025,7 +4074,7 @@
 
   // Parcours, déplier/replier, recherche, formatage
   $('btnAddLevel').onclick = () => {
-    data.levels.push({ id: genLevelId(data), label: 'Nouveau parcours', description: '', hidden: false, themes: [] });
+    data.levels.push({ id: genLevelId(data), label: 'Nouveau parcours', description: '', icon: '', hidden: false, themes: [] });
     openKeys.add(`L:${data.levels.length - 1}`);
     onDataChanged(true);
   };
