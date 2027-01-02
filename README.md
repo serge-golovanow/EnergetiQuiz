@@ -95,11 +95,11 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
   <tr>
     <td align="center" width="50%">
       <img src="screenshots/01_accueil.png" alt="Écran d'accueil" width="340" /><br />
-      <sub><b>1. Accueil</b><br />Choix du parcours, batterie, luminosité &amp; taille du texte</sub>
+      <sub><b>1. Accueil</b><br />Parcours indépendants, jauges segmentées, batterie, luminosité &amp; taille du texte</sub>
     </td>
     <td align="center" width="50%">
       <img src="screenshots/02_tableau_de_bord.png" alt="Tableau de bord d'un parcours" width="340" /><br />
-      <sub><b>2. Tableau de bord</b><br />Progression par questions, thèmes et badges obtenus</sub>
+      <sub><b>2. Tableau de bord</b><br />Progression par questions, jauges segmentées, thèmes et badges obtenus</sub>
     </td>
   </tr>
   <tr>
@@ -138,37 +138,37 @@ Un éditeur web autonome permet de créer, modifier et valider les fichiers `qui
       <sub><b>9. Visionneuse PDF</b><br />Lecture plein écran, zoom et pagination</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/15_navigation_reessai.png" alt="Navigation entre questions et réessai avec guidage partiel" width="340" /><br />
-      <sub><b>10. Navigation &amp; réessai si erreur</b><br />Pastille mise de côté, guidage partiel et réessai immédiat</sub>
+      <img src="screenshots/10_navigation_reessai.png" alt="Navigation entre questions et réessai imposé immédiat avec guidage partiel" width="340" /><br />
+      <sub><b>10. Navigation &amp; réessai imposé</b><br />Pastille mise de côté, guidage partiel et réessai immédiat avec compte à rebours</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/10_bilan_theme.png" alt="Bilan de fin de thème avec badges et score partiel" width="340" /><br />
-      <sub><b>11. Bilan de thème</b><br />Score partiel (<code>0,5 pt</code>), badges de succès et pastilles (<code>½</code>, indice, corrigée)</sub>
+      <img src="screenshots/11_bilan_theme.png" alt="Bilan de fin de thème en 2 colonnes avec badges, jauge segmentée et score partiel" width="340" /><br />
+      <sub><b>11. Bilan de thème</b><br />Mise en page 2 colonnes, score partiel (<code>0,5 pt</code>), badges et jauge segmentée</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/11_bilan_parcours.png" alt="Bilan final du parcours avec cumul des badges" width="340" /><br />
-      <sub><b>12. Bilan du parcours</b><br />Score global, cumul des badges multi-thèmes et détail par thème</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="screenshots/12_correction_animateur.png" alt="Correction animateur avec badges et filtres contextuels" width="340" /><br />
-      <sub><b>13. Correction animateur</b><br />Étiquettes de badges et filtres Erreurs / Partielles / Corrigées / Indices</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="screenshots/13_mode_admin.png" alt="Mode Administrateur en 4 sections : Réglages quiz" width="340" /><br />
-      <sub><b>14. Mode Administrateur</b><br />4 sections (<code>Quiz</code>, <code>Appli</code>, <code>Questionnaires</code>, <code>Mise à jour</code>) et réglages quiz</sub>
+      <img src="screenshots/12_bilan_parcours.png" alt="Bilan final du parcours avec médaille, cumul des badges et jauges segmentées" width="340" /><br />
+      <sub><b>12. Bilan du parcours</b><br />Score global, médailles Parcours &amp; Thèmes, jauges segmentées et détail par thème</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/16_mode_kiosque_admin.png" alt="Paramètres application : luminosité, volume, veille et verrouillage" width="340" /><br />
-      <sub><b>15. Paramètres application</b><br />Luminosité, volume max, mise en veille, écran d'accueil et verrouillage</sub>
+      <img src="screenshots/13_correction_animateur.png" alt="Correction animateur avec jauge segmentée, filtres contextuels et historique des essais" width="340" /><br />
+      <sub><b>13. Correction animateur</b><br />Jauge segmentée, historique des essais et filtres Erreurs / Partielles / Corrigées / Indices</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/14_catalogue_en_ligne.png" alt="Catalogue des questionnaires en ligne" width="340" /><br />
+      <img src="screenshots/14_mode_admin.png" alt="Mode Administrateur en 4 sections : Réglages quiz" width="340" /><br />
+      <sub><b>14. Mode Administrateur</b><br />4 sections (<code>Quiz</code>, <code>Appli</code>, <code>Questionnaires</code>, <code>Mise à jour</code>), réessai et affichage des réponses dissociés</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/15_mode_kiosque_admin.png" alt="Paramètres application : luminosité, volume, veille et verrouillage" width="340" /><br />
+      <sub><b>15. Paramètres application</b><br />Luminosité, volume max, mise en veille, écran d'accueil et mode kiosque</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/16_catalogue_en_ligne.png" alt="Catalogue des questionnaires en ligne" width="340" /><br />
       <sub><b>16. Catalogue en ligne</b><br />Installation et mise à jour des questionnaires (<code>quizzes.json</code>)</sub>
     </td>
   </tr>
